@@ -1,5 +1,6 @@
 import { FormEvent, useState } from "react";
 import { ArrowLeft, ArrowRight, BookOpen, GraduationCap, Languages, ShieldCheck, Users } from "lucide-react";
+import { signInWithStudentId } from "./lib/studentAuth";
 
 type Language = "EN" | "MR" | "HI";
 type Screen = "home" | "login";
@@ -13,7 +14,7 @@ const copy = {
     note: "Foundation preview — authentication and student features will be added in upcoming phases.",
     studentId: "Student ID", password: "Password", enterId: "Enter your Student ID", enterPassword: "Enter your password",
     signIn: "Sign in", back: "Back to home", loginTitle: "Welcome back, student", loginIntro: "Sign in to your BOYSTRIBE space.",
-    demoNotice: "Login is a UI preview only. Secure authentication will be connected in a later phase.",
+    demoNotice: "Secure Student ID authentication is being prepared; the server function is not deployed yet.",
     required: "Please enter your Student ID and password."
   },
   MR: {
@@ -24,7 +25,7 @@ const copy = {
     note: "प्रारंभिक preview — लॉगिन आणि विद्यार्थी सुविधा पुढील टप्प्यांत जोडल्या जातील.",
     studentId: "विद्यार्थी ID", password: "पासवर्ड", enterId: "विद्यार्थी ID टाका", enterPassword: "पासवर्ड टाका",
     signIn: "लॉगिन करा", back: "मुख्य पृष्ठावर परत", loginTitle: "पुन्हा स्वागत आहे", loginIntro: "आपल्या BOYSTRIBE खात्यात लॉगिन करा.",
-    demoNotice: "हे फक्त लॉगिन UI preview आहे. सुरक्षित authentication पुढील टप्प्यात जोडले जाईल.",
+    demoNotice: "सुरक्षित विद्यार्थी लॉगिन तयार होत आहे; server function अजून deploy केलेले नाही.",
     required: "कृपया विद्यार्थी ID आणि पासवर्ड टाका."
   },
   HI: {
@@ -35,7 +36,7 @@ const copy = {
     note: "प्रारंभिक preview — लॉगिन और छात्र सुविधाएँ अगले चरणों में जोड़ी जाएँगी.",
     studentId: "स्टूडेंट ID", password: "पासवर्ड", enterId: "अपनी स्टूडेंट ID डालें", enterPassword: "अपना पासवर्ड डालें",
     signIn: "साइन इन", back: "होम पर वापस", loginTitle: "फिर से स्वागत है", loginIntro: "अपने BOYSTRIBE स्पेस में साइन इन करें.",
-    demoNotice: "यह केवल लॉगिन UI preview है. सुरक्षित authentication अगले चरण में जोड़ा जाएगा.",
+    demoNotice: "सुरक्षित स्टूडेंट लॉगिन तैयार हो रहा है; server function अभी deploy नहीं हुआ है.",
     required: "कृपया स्टूडेंट ID और पासवर्ड दर्ज करें."
   },
 };
@@ -48,13 +49,15 @@ export default function App() {
   const [notice, setNotice] = useState("");
   const t = copy[language];
 
-  function handleLogin(event: FormEvent<HTMLFormElement>) {
+  async function handleLogin(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!studentId.trim() || !password) {
       setNotice(t.required);
       return;
     }
     setNotice(t.demoNotice);
+    const result = await signInWithStudentId(studentId, password);
+    setNotice(result.message);
   }
 
   return (
