@@ -49,17 +49,33 @@ Deno.serve(async (req: Request) => {
     auth: { autoRefreshToken: false, persistSession: false },
   });
 
-  const { data: profile, error: profileError } = await adminClient
-    .from("student_profiles")
-    .select("id")
-    .eq("student_id", studentId)
+  // Resolve admin aliases first; otherwise resolve a regular student ID.
+  const { data: adminAlias, error: aliasError } = await adminClient
+    .from("admin_login_aliases")
+    .select("auth_user_id")
+    .eq("admin_id", studentId)
     .maybeSingle();
 
-  if (profileError || !profile) {
-    return jsonResponse({ ok: false, message: "Student ID or password is incorrect." }, 401);
+  if (aliasError) {
+    return jsonResponse({ ok: false, message: "Authentication service is not ready." }, 500);
   }
 
-  const { data: userData, error: userError } = await adminClient.auth.admin.getUserById(profile.id);
+  let authUserId: string | null = adminAlias?.auth_user_id ?? null;
+
+  if (!authUserId) {
+    const { data: profile, error: profileError } = await adminClient
+      .from("student_profiles")
+      .select("id")
+      .eq("student_id", studentId)
+      .maybeSingle();
+
+    if (profileError || !profile) {
+      return jsonResponse({ ok: false, message: "Student ID or password is incorrect." }, 401);
+    }
+    authUserId = profile.id;
+  }
+
+  const { data: userData, error: userError } = await adminClient.auth.admin.getUserById(authUserId);
   const email = userData.user?.email;
   if (userError || !email) {
     return jsonResponse({ ok: false, message: "Student ID or password is incorrect." }, 401);
