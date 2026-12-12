@@ -31,15 +31,24 @@ export async function signInWithStudentId(
     };
   }
 
-  if (!data?.ok) {
+  if (!data?.ok || typeof data.session?.access_token !== "string" || typeof data.session?.refresh_token !== "string") {
     return {
       ok: false,
       message: data?.message ?? "Sign in failed. Check your Student ID and password.",
     };
   }
 
+  const { error: sessionError } = await supabase.auth.setSession({
+    access_token: data.session.access_token,
+    refresh_token: data.session.refresh_token,
+  });
+
+  if (sessionError) {
+    return { ok: false, message: "Sign in could not be completed. Please try again." };
+  }
+
   return {
     ok: true,
-    message: data?.message ?? "Sign in request completed.",
+    message: data?.message ?? "Signed in successfully.",
   };
 }
