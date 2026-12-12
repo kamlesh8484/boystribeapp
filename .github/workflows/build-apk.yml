@@ -26,6 +26,9 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Install Android platform package
+        run: npm install @capacitor/android@^9.2.0
+
       - name: Build web app
         run: npm run build
 
