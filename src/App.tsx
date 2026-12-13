@@ -12,8 +12,8 @@ type Screen = "home" | "login" | "forgot" | "reset" | "dashboard";
 
 const copy = {
   EN: {
-    tagline: "Learn together. Grow together.",
-    intro: "Your student community, your space to learn, connect, and move forward.",
+    tagline: "Find your tribe. Build your crew.",
+    intro: "Your community. Your crew. Your place to connect, learn, and grow.",
     login: "Login", explore: "Explore BOYSTRIBE", community: "A community built for students",
     learning: "Learning resources", connect: "Connect with your tribe", secure: "A safer student space",
     note: "Foundation preview — authentication and student features will be added in upcoming phases.",
@@ -424,8 +424,8 @@ export default function App() {
         <>
           <section className="hero">
             <div className="hero-copy">
-              <div className="eyebrow"><span className="pulse" /> STUDENT COMMUNITY PLATFORM</div>
-              <h1>YOUR PEOPLE.<br /><span>YOUR FUTURE.</span></h1>
+              <div className="eyebrow"><span className="pulse" /> COMMUNITY • CONNECTION • GROWTH</div>
+              <h1>FIND YOUR TRIBE.<br /><span>BUILD YOUR CREW.</span></h1>
               <h2>{t.tagline}</h2>
               <p>{t.intro}</p>
               <div className="hero-actions">
