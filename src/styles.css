@@ -288,3 +288,7 @@ table td{color:rgba(232,230,221,.86)}
 .app-shell[data-appearance="light"] .settings-password-form .password-field label,.app-shell[data-appearance="system"] .settings-password-form .password-field label{color:#172033}
 .app-shell[data-appearance="light"] .settings-password-form .password-field input,.app-shell[data-appearance="system"] .settings-password-form .password-field input{background:#fff;color:#172033;border-color:#cbd3e1}
 .app-shell[data-appearance="light"] .settings-password-form .password-field input:focus,.app-shell[data-appearance="system"] .settings-password-form .password-field input:focus{border-color:#6c86b4;box-shadow:0 0 0 3px rgba(108,134,180,.16)}
+
+/* Avoid showing the public/login screen while persisted auth is being restored */
+.auth-restoring .login-section,.auth-restoring .hero,.auth-restoring .features,.auth-restoring footer{visibility:hidden}
+.auth-restoring{min-height:100vh}
