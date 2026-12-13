@@ -9,6 +9,7 @@ on:
       - "package.json"
       - "package-lock.json"
       - "capacitor.config.ts"
+      - "vite.config.ts"
       - ".github/workflows/build-apk.yml"
 
 jobs:
@@ -31,6 +32,7 @@ jobs:
 
       - name: Build web app
         env:
+          VITE_BASE_PATH: /
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
         run: |
