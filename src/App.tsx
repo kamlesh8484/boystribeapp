@@ -73,6 +73,11 @@ export default function App() {
   const [studentPasswordTarget, setStudentPasswordTarget] = useState("");
   const [adminNewPassword, setAdminNewPassword] = useState("");
   const [studentActionLoading, setStudentActionLoading] = useState("");
+  const [studentProfile, setStudentProfile] = useState<{student_id:string; full_name:string|null; email:string|null; preferred_language:string; created_at:string}|null>(null);
+  const [profileLoading, setProfileLoading] = useState(false);
+  const [selfNewPassword, setSelfNewPassword] = useState("");
+  const [selfConfirmPassword, setSelfConfirmPassword] = useState("");
+  const [selfPasswordLoading, setSelfPasswordLoading] = useState(false);
   const t = copy[language];
 
   useEffect(() => {
@@ -127,7 +132,25 @@ export default function App() {
     return () => { active = false; };
   }, [screen, accountRole]);
 
-  async function handleLogin(event: FormEvent<HTMLFormElement>) {
+ 
+  useEffect(() => {
+    if (screen !== "dashboard" || accountRole !== "student" || !supabase) return;
+    let active = true;
+    setProfileLoading(true);
+    supabase.auth.getUser().then(async ({ data: authData, error: authError }) => {
+      if (authError || !authData.user) {
+        if (active) { setNotice("Could not load your account profile. Please sign in again."); setProfileLoading(false); }
+        return;
+      }
+      const { data, error } = await supabase.from("student_profiles").select("student_id, full_name, email, preferred_language, created_at").eq("id", authData.user.id).maybeSingle();
+      if (!active) return;
+      if (error || !data) setNotice("Could not load your profile details.");
+      else setStudentProfile(data);
+      setProfileLoading(false);
+    });
+    return () => { active = false; };
+  }, [screen, accountRole]);
+\n  async function handleLogin(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!studentId.trim() || !password) {
       setNotice(t.required);
@@ -205,6 +228,20 @@ export default function App() {
   async function handleStudentStatus(student: { id: string }, isActive: boolean) {
     await runStudentAdminAction("set_student_active", student, { is_active: isActive });
   }
+\n
+  async function handleSelfPasswordChange(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (selfNewPassword.length < 8) { setNotice("Password must be at least 8 characters."); return; }
+    if (selfNewPassword !== selfConfirmPassword) { setNotice("Passwords do not match."); return; }
+    if (!supabase) { setNotice("Authentication configuration is missing."); return; }
+    setSelfPasswordLoading(true);
+    setNotice("Updating your password...");
+    const { error } = await supabase.auth.updateUser({ password: selfNewPassword });
+    setSelfPasswordLoading(false);
+    if (error) { setNotice(error.message); return; }
+    setSelfNewPassword(""); setSelfConfirmPassword("");
+    setNotice("Your password was changed successfully.");
+  }
 \n  async function handleForgotPassword(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!resetEmail.trim()) {
@@ -261,7 +298,29 @@ export default function App() {
           <div className="login-safety"><ShieldCheck size={16} /> Access is controlled by the role assigned securely in Supabase.</div>
           <button className="primary login-submit" type="button" onClick={async () => { if (supabase) await supabase.auth.signOut(); setAccountRole(null); setAccountName(""); setStudentId(""); setPassword(""); setScreen("home"); setNotice(""); }}>Sign out<ArrowRight size={18} /></button>
         </div>
-        {accountRole === "master_admin" && <div className="login-card" style={{ marginTop: 24, width: "min(100%, 900px)" }}>
+
+        {accountRole === "student" && <div className="login-card" style={{ marginTop: 24, width: "min(100%, 900px)", textAlign: "left" }}>
+          <div className="eyebrow">MY ACCOUNT</div>
+          <h2 style={{ marginTop: 8 }}>My Profile</h2>
+          {profileLoading ? <p className="login-notice">Loading your profile...</p> : studentProfile ? <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 14, margin: "18px 0" }}>
+            <div><label>Full name</label><p style={{ marginTop: 6 }}>{studentProfile.full_name || "—"}</p></div>
+            <div><label>Login ID</label><p style={{ marginTop: 6 }}>{studentProfile.student_id}</p></div>
+            <div><label>Email</label><p style={{ marginTop: 6 }}>{studentProfile.email || "—"}</p></div>
+            <div><label>Preferred language</label><p style={{ marginTop: 6 }}>{studentProfile.preferred_language.toUpperCase()}</p></div>
+            <div><label>Account role</label><p style={{ marginTop: 6 }}>Student</p></div>
+            <div><label>Joined</label><p style={{ marginTop: 6 }}>{new Date(studentProfile.created_at).toLocaleDateString()}</p></div>
+          </div> : <p className="login-notice">Profile details are not available right now.</p>}
+          <div style={{ borderTop: "1px solid var(--border, #ddd)", paddingTop: 18, marginTop: 8 }}>
+            <h3>Change my password</h3>
+            <p className="login-intro">Choose a new password with at least 8 characters.</p>
+            <form onSubmit={handleSelfPasswordChange} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 12 }}>
+              <div><label htmlFor="self-new-password">New password</label><input id="self-new-password" type="password" autoComplete="new-password" required minLength={8} maxLength={128} value={selfNewPassword} onChange={(event) => setSelfNewPassword(event.target.value)} /></div>
+              <div><label htmlFor="self-confirm-password">Confirm new password</label><input id="self-confirm-password" type="password" autoComplete="new-password" required minLength={8} maxLength={128} value={selfConfirmPassword} onChange={(event) => setSelfConfirmPassword(event.target.value)} /></div>
+              <div style={{ display: "flex", alignItems: "end" }}><button className="primary login-submit" type="submit" disabled={selfPasswordLoading}>{selfPasswordLoading ? "Updating..." : "Change password"}<ArrowRight size={18} /></button></div>
+            </form>
+          </div>
+        </div>}
+\n        {accountRole === "master_admin" && <div className="login-card" style={{ marginTop: 24, width: "min(100%, 900px)" }}>
           <div className="eyebrow">ADMIN TOOLS</div>
           <h2 style={{ marginTop: 8 }}>Student Management</h2>
           <p className="login-intro">Review student accounts and their assigned Login IDs.</p>
