@@ -544,3 +544,9 @@ body::before{background:radial-gradient(ellipse at 12% 18%,rgba(255,255,255,.88)
 .primary:hover,.secondary:hover,.action-icon:hover{transform:translateY(-1px)}
 .student-bottom-nav{border-radius:26px!important;background:rgba(250,247,242,.62)!important}
 @media(prefers-reduced-motion:reduce){body::before{animation:none!important}.primary,.secondary,.action-icon,.nav-item,.sidebar-nav-item{transition:none!important}}
+
+
+/* BOYSTRIBE photo wallpaper — warm premium abstract glass backdrop */
+body{background-image:linear-gradient(135deg,rgba(229,222,210,.76),rgba(248,244,237,.72) 42%,rgba(222,211,197,.78)),url("https://images.unsplash.com/photo-1690321607902-2799a1e8eaaa?auto=format&fit=crop&fm=jpg&ixlib=rb-4.1.0&q=75&w=2400")!important;background-size:cover!important;background-position:center center!important;background-attachment:fixed!important}
+body::before{background:radial-gradient(ellipse at 12% 18%,rgba(255,255,255,.62),transparent 35%),radial-gradient(ellipse at 82% 24%,rgba(163,147,130,.22),transparent 38%),radial-gradient(ellipse at 68% 78%,rgba(104,93,84,.12),transparent 42%),linear-gradient(125deg,rgba(255,255,255,.08),rgba(229,222,210,.12))!important;animation:boystribe-glass-drift 22s ease-in-out infinite alternate!important}
+@media(max-width:760px){body{background-attachment:scroll!important;background-position:center top!important}}
