@@ -19,29 +19,29 @@ const copy = {
     learning: "Learning resources", connect: "Connect with your tribe", secure: "A safer student space",
     note: "Foundation preview — authentication and student features will be added in upcoming phases.",
     studentId: "Login ID", password: "Password", enterId: "Enter your Login ID", enterPassword: "Enter your password",
-    signIn: "Sign in", back: "Back to home", loginTitle: "Welcome back", loginIntro: "Sign in to your BOYSTRIBE account.",
+    signIn: "Sign in", back: "Back to home", loginTitle: "Welcome back", loginIntro: "Sign in to your account.",
     demoNotice: "Secure sign-in. Your dashboard opens according to your assigned account role.",
     required: "Please enter your Student ID and password."
   },
   MR: {
     tagline: "शिका. जोडा. प्रगती करा.",
     intro: "शिकण्यासाठी, जोडण्यासाठी आणि पुढे जाण्यासाठी विद्यार्थ्यांचे आपले व्यासपीठ.",
-    login: "लॉगिन", explore: "BOYSTRIBE पाहा", community: "विद्यार्थ्यांसाठी समुदाय",
+    login: "लॉगिन", explore: "समुदाय पाहा", community: "विद्यार्थ्यांसाठी समुदाय",
     learning: "अभ्यास साहित्य", connect: "आपल्या मित्रांशी जोडा", secure: "सुरक्षित विद्यार्थी व्यासपीठ",
     note: "प्रारंभिक preview — लॉगिन आणि विद्यार्थी सुविधा पुढील टप्प्यांत जोडल्या जातील.",
     studentId: "Login ID", password: "पासवर्ड", enterId: "Login ID टाका", enterPassword: "पासवर्ड टाका",
-    signIn: "लॉगिन करा", back: "मुख्य पृष्ठावर परत", loginTitle: "पुन्हा स्वागत आहे", loginIntro: "आपल्या BOYSTRIBE खात्यात लॉगिन करा.",
+    signIn: "लॉगिन करा", back: "मुख्य पृष्ठावर परत", loginTitle: "पुन्हा स्वागत आहे", loginIntro: "आपल्या खात्यात लॉगिन करा.",
     demoNotice: "सुरक्षित लॉगिन. तुमच्या खात्याच्या भूमिकेनुसार dashboard उघडेल.",
     required: "कृपया विद्यार्थी ID आणि पासवर्ड टाका."
   },
   HI: {
     tagline: "सीखें. जुड़ें. बढ़ें.",
     intro: "सीखने, जुड़ने और आगे बढ़ने के लिए छात्रों का अपना मंच.",
-    login: "लॉगिन", explore: "BOYSTRIBE देखें", community: "छात्रों के लिए समुदाय",
+    login: "लॉगिन", explore: "समुदाय देखें", community: "छात्रों के लिए समुदाय",
     learning: "अध्ययन सामग्री", connect: "अपने साथियों से जुड़ें", secure: "सुरक्षित छात्र मंच",
     note: "प्रारंभिक preview — लॉगिन और छात्र सुविधाएँ अगले चरणों में जोड़ी जाएँगी.",
     studentId: "Login ID", password: "पासवर्ड", enterId: "अपनी Login ID डालें", enterPassword: "अपना पासवर्ड डालें",
-    signIn: "साइन इन", back: "होम पर वापस", loginTitle: "फिर से स्वागत है", loginIntro: "अपने BOYSTRIBE स्पेस में साइन इन करें.",
+    signIn: "साइन इन", back: "होम पर वापस", loginTitle: "फिर से स्वागत है", loginIntro: "अपने स्पेस में साइन इन करें.",
     demoNotice: "सुरक्षित लॉगिन. आपके account role के अनुसार dashboard खुलेगा.",
     required: "कृपया स्टूडेंट ID और पासवर्ड दर्ज करें."
   },
@@ -390,9 +390,6 @@ export default function App() {
   return (
     <main className="app-shell">
       <header className="topbar">
-        <button className="brand" onClick={() => { setScreen("home"); setNotice(""); }} aria-label="BOYSTRIBE home">
-          <span className="brand-mark">B</span><span>BOYSTRIBE</span>
-        </button>
         <div className="language-picker" aria-label="Choose language">
           <Languages size={16} />
           {(["EN", "MR", "HI"] as Language[]).map((lang) => (
@@ -404,7 +401,7 @@ export default function App() {
       {screen === "dashboard" ? (
         <section className={`login-section ${accountRole === "student" ? "student-app student-tab-" + studentTab : "admin-app"}`}><div className="login-card dashboard-account-card">
           <div className="login-mark">{accountRole === "master_admin" ? <ShieldCheck size={34} /> : <GraduationCap size={34} />}</div>
-          <div className="dashboard-account-copy"><div className="eyebrow">{accountRole === "master_admin" ? "BOYSTRIBE ADMIN PORTAL" : "BOYSTRIBE STUDENT PORTAL"}</div>
+          <div className="dashboard-account-copy"><div className="eyebrow">{accountRole === "master_admin" ? "ADMIN PORTAL" : "STUDENT PORTAL"}</div>
           <h1>{accountRole === "master_admin" ? "Admin Dashboard" : "Student Dashboard"}</h1>
           <p className="login-intro">Welcome{accountName ? ", " + accountName : ""}. You are signed in to your {accountRole === "master_admin" ? "administrator" : "student"} account.</p></div>
           <div className="login-safety"><ShieldCheck size={16} /> Access is controlled by the role assigned securely in Supabase.</div>
@@ -414,7 +411,7 @@ export default function App() {
         {accountRole === "student" && <div className="login-card student-panel student-home-panel" style={{ marginTop: 24, width: "min(100%, 900px)", textAlign: "left" }}>
           <div className="eyebrow">STUDENT HOME</div>
           <h2 style={{ marginTop: 8 }}>Welcome, {accountName || "Student"}!</h2>
-          <p className="login-intro">Welcome to your BOYSTRIBE student dashboard. Your learning space starts here.</p>
+          <p className="login-intro">Welcome to your student dashboard. Your learning space starts here.</p>
           {profileLoading ? <p className="login-notice">Loading your account details...</p> : studentProfile ? <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 14, margin: "18px 0" }}>
             <div><label>Student Login ID</label><p style={{ marginTop: 6 }}>{studentProfile.student_id}</p></div>
             <div><label>Account name</label><p style={{ marginTop: 6 }}>{studentProfile.full_name || "Student"}</p></div>
@@ -448,7 +445,7 @@ export default function App() {
         </div>}
         {accountRole === "student" && <div className="login-card student-panel student-stay-panel" style={{ marginTop: 20, width: "min(100%, 900px)", textAlign: "left" }}>
           {studentTab === "stay" && <>
-            <div className="eyebrow">BOYSTRIBE STAY</div>
+            <div className="eyebrow">STAY</div>
             <h2 style={{ marginTop: 8 }}>Room, PG & Roommate Finder</h2>
             <p className="login-intro">नवीन शहरात राहण्यासाठी जागा शोधा. Broker शिवाय Student sharing आणि PG listings पाहा.</p>
             <button type="button" className="primary login-submit" onClick={() => setStayFormOpen((open) => !open)}><BedDouble size={18} /> {stayFormOpen ? "Close listing form" : "Add Room / PG"}</button>
@@ -557,7 +554,7 @@ export default function App() {
           <button className="back-link" onClick={() => { setScreen("home"); setNotice(""); }}><ArrowLeft size={16} /> {t.back}</button>
           <div className="login-card">
             <div className="login-mark"><GraduationCap size={34} /></div>
-            <div className="eyebrow">BOYSTRIBE SECURE PORTAL</div>
+            <div className="eyebrow">SECURE PORTAL</div>
             <h1>{t.loginTitle}</h1>
             <p className="login-intro">{t.loginIntro}</p>
             <form onSubmit={handleLogin}>
@@ -577,7 +574,7 @@ export default function App() {
           <button className="back-link" onClick={() => { setScreen("login"); setNotice(""); }}><ArrowLeft size={16} /> Back to sign in</button>
           <div className="login-card">
             <div className="login-mark"><ShieldCheck size={34} /></div>
-            <div className="eyebrow">BOYSTRIBE ACCOUNT</div>
+            <div className="eyebrow">ACCOUNT</div>
             <h1>Reset your password</h1>
             <p className="login-intro">Enter the email address connected to your student account. We will send you a recovery link.</p>
             <form onSubmit={handleForgotPassword}>
@@ -592,7 +589,7 @@ export default function App() {
         <section className="login-section">
           <div className="login-card">
             <div className="login-mark"><ShieldCheck size={34} /></div>
-            <div className="eyebrow">BOYSTRIBE ACCOUNT</div>
+            <div className="eyebrow">ACCOUNT</div>
             <h1>Choose a new password</h1>
             <p className="login-intro">Enter your new password below.</p>
             <form onSubmit={handleResetPassword}>
@@ -623,7 +620,7 @@ export default function App() {
             </div>
           </section>
           <section id="features" className="features">
-            <div className="section-heading"><span>THE BOYSTRIBE EXPERIENCE</span><h2>{t.community}</h2></div>
+            <div className="section-heading"><span>THE EXPERIENCE</span><h2>{t.community}</h2></div>
             <div className="feature-grid">
               <article className="feature"><div className="feature-icon purple"><Users /></div><h3>{t.connect}</h3><p>Find your peer circle and share the journey.</p><span className="feature-number">01</span></article>
               <article className="feature"><div className="feature-icon blue"><BookOpen /></div><h3>{t.learning}</h3><p>Keep useful learning tools close at hand.</p><span className="feature-number">02</span></article>
@@ -632,7 +629,7 @@ export default function App() {
           </section>
         </>
       )}
-      <footer><span className="brand-mark small">B</span><span>BOYSTRIBE</span><span className="footer-note">{t.note}</span></footer>
+      <footer><span className="footer-note">{t.note}</span></footer>
     </main>
   );
 }
