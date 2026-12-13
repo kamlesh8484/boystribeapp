@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useState } from "react";
-import { ArrowLeft, ArrowRight, BookOpen, GraduationCap, Languages, ShieldCheck, Users } from "lucide-react";
+import { ArrowLeft, ArrowRight, BedDouble, BookOpen, GraduationCap, Languages, MapPin, ShieldCheck, Users } from "lucide-react";
 import {
   signInWithStudentId,
   sendPasswordResetEmail,
@@ -9,6 +9,7 @@ import { supabase } from "./lib/supabase";
 
 type Language = "EN" | "MR" | "HI";
 type Screen = "home" | "login" | "forgot" | "reset" | "dashboard";
+type StayListing = { id: string; owner_id: string; listing_type: "room" | "pg" | "hostel" | "roommate_space"; title: string; city: string; area: string; monthly_rent: number; deposit: number; sharing_capacity: number; available_beds: number; description: string; contact_phone: string; no_broker: boolean; food_available: boolean; wifi_available: boolean; created_at: string };
 
 const copy = {
   EN: {
@@ -82,6 +83,30 @@ export default function App() {
   const [noticeTitle, setNoticeTitle] = useState("");
   const [noticeBody, setNoticeBody] = useState("");
   const [noticeSaving, setNoticeSaving] = useState(false);
+  const [studentTab, setStudentTab] = useState<"home" | "stay">("home");
+  const [stayListings, setStayListings] = useState<StayListing[]>([]);
+  const [stayLoading, setStayLoading] = useState(false);
+  const [stayError, setStayError] = useState("");
+  const [stayCity, setStayCity] = useState("");
+  const [stayArea, setStayArea] = useState("");
+  const [stayMaxRent, setStayMaxRent] = useState("");
+  const [stayType, setStayType] = useState("all");
+  const [stayFormOpen, setStayFormOpen] = useState(false);
+  const [stayTitle, setStayTitle] = useState("");
+  const [stayListingType, setStayListingType] = useState<StayListing["listing_type"]>("room");
+  const [stayFormCity, setStayFormCity] = useState("");
+  const [stayFormArea, setStayFormArea] = useState("");
+  const [stayRent, setStayRent] = useState("");
+  const [stayDeposit, setStayDeposit] = useState("0");
+  const [stayBeds, setStayBeds] = useState("1");
+  const [stayDescription, setStayDescription] = useState("");
+  const [stayPhone, setStayPhone] = useState("");
+  const [stayNoBroker, setStayNoBroker] = useState(true);
+  const [stayFood, setStayFood] = useState(false);
+  const [stayWifi, setStayWifi] = useState(false);
+  const [staySaving, setStaySaving] = useState(false);
+  const [stayRequestMessages, setStayRequestMessages] = useState<Record<string, string>>({});
+  const [stayRequesting, setStayRequesting] = useState("");
   const t = copy[language];
 
   useEffect(() => {
@@ -167,6 +192,50 @@ export default function App() {
     });
     return () => { active = false; };
   }, [screen, accountRole]);
+
+  useEffect(() => {
+    if (screen !== "dashboard" || accountRole !== "student" || studentTab !== "stay" || !supabase) return;
+    let active = true;
+    setStayLoading(true);
+    setStayError("");
+    supabase.from("boystribe_stay_listings").select("id, owner_id, listing_type, title, city, area, monthly_rent, deposit, sharing_capacity, available_beds, description, contact_phone, no_broker, food_available, wifi_available, created_at").eq("is_published", true).order("created_at", { ascending: false })
+      .then(({ data, error }) => {
+        if (!active) return;
+        if (error) setStayError("Room listings load होत नाहीत. कृपया पुन्हा प्रयत्न करा.");
+        else setStayListings((data ?? []) as StayListing[]);
+        setStayLoading(false);
+      });
+    return () => { active = false; };
+  }, [screen, accountRole, studentTab]);
+
+  async function handleCreateStayListing(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!supabase) { setStayError("Supabase configuration उपलब्ध नाही."); return; }
+    const { data: authData, error: authError } = await supabase.auth.getUser();
+    if (authError || !authData.user) { setStayError("Listing टाकण्यासाठी पुन्हा login करा."); return; }
+    setStaySaving(true); setStayError("");
+    const payload = { owner_id: authData.user.id, listing_type: stayListingType, title: stayTitle.trim(), city: stayFormCity.trim(), area: stayFormArea.trim(), monthly_rent: Number(stayRent), deposit: Number(stayDeposit || 0), sharing_capacity: Number(stayBeds), available_beds: Number(stayBeds), description: stayDescription.trim(), contact_phone: stayPhone.trim(), no_broker: stayNoBroker, food_available: stayFood, wifi_available: stayWifi, is_published: true };
+    const { error } = await supabase.from("boystribe_stay_listings").insert(payload);
+    if (error) setStayError(error.message.includes("row-level security") ? "Listing प्रकाशित करण्याची permission नाही." : "Listing प्रकाशित झाली नाही. सर्व माहिती तपासा.");
+    else {
+      setStayTitle(""); setStayFormCity(""); setStayFormArea(""); setStayRent(""); setStayDeposit("0"); setStayBeds("1"); setStayDescription(""); setStayPhone(""); setStayNoBroker(true); setStayFood(false); setStayWifi(false); setStayFormOpen(false);
+      setStayError("तुमची Room / PG listing प्रकाशित झाली!");
+      const { data } = await supabase.from("boystribe_stay_listings").select("id, owner_id, listing_type, title, city, area, monthly_rent, deposit, sharing_capacity, available_beds, description, contact_phone, no_broker, food_available, wifi_available, created_at").eq("is_published", true).order("created_at", { ascending: false });
+      setStayListings((data ?? []) as StayListing[]);
+    }
+    setStaySaving(false);
+  }
+
+  async function handleStayRequest(listingId: string) {
+    if (!supabase) return;
+    const { data: authData } = await supabase.auth.getUser();
+    if (!authData.user) { setStayError("Request पाठवण्यासाठी login करा."); return; }
+    setStayRequesting(listingId); setStayError("");
+    const { error } = await supabase.from("boystribe_stay_requests").insert({ listing_id: listingId, requester_id: authData.user.id, message: (stayRequestMessages[listingId] ?? "").trim() });
+    if (error) setStayError(error.code === "23505" ? "या listing साठी Request आधीच पाठवली आहे." : "Request पाठवता आली नाही. पुन्हा प्रयत्न करा.");
+    else setStayError("Room join request पाठवली. Owner response ची वाट पाहा.");
+    setStayRequesting("");
+  }
 
   async function handleCreateNotice(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -373,6 +442,49 @@ export default function App() {
               <div style={{ display: "flex", alignItems: "end" }}><button className="primary login-submit" type="submit" disabled={selfPasswordLoading}>{selfPasswordLoading ? "Updating..." : "Change password"}<ArrowRight size={18} /></button></div>
             </form>
           </div>
+        </div>}
+        {accountRole === "student" && <div className="login-card" style={{ marginTop: 20, width: "min(100%, 900px)", textAlign: "left" }}>
+          <nav aria-label="Student bottom menu" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, padding: 8, borderRadius: 14, background: "var(--surface, #f3f4f6)", marginBottom: 18 }}>
+            <button type="button" className={studentTab === "home" ? "primary" : "secondary"} onClick={() => setStudentTab("home")}><GraduationCap size={16} /> Home</button>
+            <button type="button" className={studentTab === "stay" ? "primary" : "secondary"} onClick={() => setStudentTab("stay")}><BedDouble size={16} /> Room / PG</button>
+          </nav>
+          {studentTab === "stay" && <>
+            <div className="eyebrow">BOYSTRIBE STAY</div>
+            <h2 style={{ marginTop: 8 }}>Room, PG & Roommate Finder</h2>
+            <p className="login-intro">नवीन शहरात राहण्यासाठी जागा शोधा. Broker शिवाय Student sharing आणि PG listings पाहा.</p>
+            <button type="button" className="primary login-submit" onClick={() => setStayFormOpen((open) => !open)}><BedDouble size={18} /> {stayFormOpen ? "Close listing form" : "Add Room / PG"}</button>
+            {stayFormOpen && <form onSubmit={handleCreateStayListing} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 12, margin: "18px 0", padding: 16, border: "1px solid var(--border, #ddd)", borderRadius: 12 }}>
+              <div><label htmlFor="stay-title">Listing title</label><input id="stay-title" required minLength={5} maxLength={120} value={stayTitle} onChange={(e) => setStayTitle(e.target.value)} placeholder="e.g. One bed available in shared room" /></div>
+              <div><label htmlFor="stay-kind">Type</label><select id="stay-kind" value={stayListingType} onChange={(e) => setStayListingType(e.target.value as StayListing["listing_type"])}><option value="room">Room</option><option value="pg">Boys PG</option><option value="hostel">Hostel</option><option value="roommate_space">Roommate / Bed vacancy</option></select></div>
+              <div><label htmlFor="stay-city">City</label><input id="stay-city" required minLength={2} maxLength={80} value={stayFormCity} onChange={(e) => setStayFormCity(e.target.value)} placeholder="Pune" /></div>
+              <div><label htmlFor="stay-area">Area</label><input id="stay-area" required minLength={2} maxLength={100} value={stayFormArea} onChange={(e) => setStayFormArea(e.target.value)} placeholder="Kothrud" /></div>
+              <div><label htmlFor="stay-rent">Monthly rent (₹)</label><input id="stay-rent" type="number" required min={500} max={100000} value={stayRent} onChange={(e) => setStayRent(e.target.value)} /></div>
+              <div><label htmlFor="stay-deposit">Deposit (₹)</label><input id="stay-deposit" type="number" min={0} max={500000} value={stayDeposit} onChange={(e) => setStayDeposit(e.target.value)} /></div>
+              <div><label htmlFor="stay-beds">Sharing capacity / available beds</label><input id="stay-beds" type="number" required min={1} max={12} value={stayBeds} onChange={(e) => setStayBeds(e.target.value)} /></div>
+              <div><label htmlFor="stay-phone">Contact phone</label><input id="stay-phone" type="tel" required minLength={8} maxLength={20} value={stayPhone} onChange={(e) => setStayPhone(e.target.value)} placeholder="Owner / student contact" /></div>
+              <div style={{ gridColumn: "1 / -1" }}><label htmlFor="stay-description">Details (optional)</label><textarea id="stay-description" rows={3} maxLength={2000} value={stayDescription} onChange={(e) => setStayDescription(e.target.value)} placeholder="Room details, rules, nearby college..." style={{ width: "100%" }} /></div>
+              <label><input type="checkbox" checked={stayNoBroker} onChange={(e) => setStayNoBroker(e.target.checked)} /> No broker / direct contact</label>
+              <label><input type="checkbox" checked={stayFood} onChange={(e) => setStayFood(e.target.checked)} /> Food available</label>
+              <label><input type="checkbox" checked={stayWifi} onChange={(e) => setStayWifi(e.target.checked)} /> Wi-Fi available</label>
+              <div style={{ gridColumn: "1 / -1" }}><button className="primary login-submit" type="submit" disabled={staySaving}>{staySaving ? "Publishing..." : "Publish Room / PG Listing"}<ArrowRight size={18} /></button></div>
+            </form>}
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 10, margin: "18px 0" }}>
+              <div><label htmlFor="stay-search-city">Search city</label><input id="stay-search-city" value={stayCity} onChange={(e) => setStayCity(e.target.value)} placeholder="Pune" /></div>
+              <div><label htmlFor="stay-search-area">Area</label><input id="stay-search-area" value={stayArea} onChange={(e) => setStayArea(e.target.value)} placeholder="Kothrud" /></div>
+              <div><label htmlFor="stay-search-budget">Max rent ₹</label><input id="stay-search-budget" type="number" min={0} value={stayMaxRent} onChange={(e) => setStayMaxRent(e.target.value)} placeholder="6000" /></div>
+              <div><label htmlFor="stay-search-type">Category</label><select id="stay-search-type" value={stayType} onChange={(e) => setStayType(e.target.value)}><option value="all">All types</option><option value="room">Room</option><option value="pg">Boys PG</option><option value="hostel">Hostel</option><option value="roommate_space">Roommate / Bed</option></select></div>
+            </div>
+            {stayError && <p className="login-notice" role="status">{stayError}</p>}
+            {stayLoading ? <p className="login-notice">Loading available Rooms / PGs...</p> : (() => { const matches = stayListings.filter((item) => (!stayCity.trim() || item.city.toLowerCase().includes(stayCity.trim().toLowerCase())) && (!stayArea.trim() || item.area.toLowerCase().includes(stayArea.trim().toLowerCase())) && (!stayMaxRent || item.monthly_rent <= Number(stayMaxRent)) && (stayType === "all" || item.listing_type === stayType)); return matches.length === 0 ? <p className="login-intro">या filters मध्ये listings नाहीत. Search बदलून पाहा किंवा “Add Room / PG” मधून listing टाका.</p> : <div style={{ display: "grid", gap: 12 }}>{matches.map((item) => <article key={item.id} style={{ padding: 16, border: "1px solid var(--border, #ddd)", borderRadius: 14 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}><h3 style={{ margin: "0 0 8px" }}>{item.title}</h3><strong style={{ fontSize: 18 }}>₹{item.monthly_rent.toLocaleString("en-IN")}/month</strong></div>
+              <p style={{ display: "flex", alignItems: "center", gap: 5, margin: "6px 0" }}><MapPin size={16} /> {item.area}, {item.city}</p>
+              <p className="login-intro" style={{ margin: "6px 0" }}>{item.listing_type.replace("_", " ")} · Deposit ₹{item.deposit.toLocaleString("en-IN")} · {item.available_beds} bed(s) available</p>
+              {item.description && <p style={{ whiteSpace: "pre-wrap" }}>{item.description}</p>}
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 8, fontSize: 13, margin: "8px 0" }}>{item.no_broker && <span>✓ No Broker</span>}{item.food_available && <span>✓ Food</span>}{item.wifi_available && <span>✓ Wi-Fi</span>}</div>
+              {item.owner_id !== studentProfile?.student_id && <div style={{ display: "grid", gridTemplateColumns: "1fr auto", gap: 8, marginTop: 12 }}><input aria-label="Message to listing owner" value={stayRequestMessages[item.id] ?? ""} onChange={(e) => setStayRequestMessages((prev) => ({ ...prev, [item.id]: e.target.value }))} placeholder="Message owner (optional)" /><button type="button" className="primary" disabled={stayRequesting === item.id} onClick={() => handleStayRequest(item.id)}>{stayRequesting === item.id ? "Sending..." : "Request to Join"}</button></div>}
+              <p className="login-intro" style={{ fontSize: 12, marginTop: 8 }}>Contact: {item.contact_phone} · Verify the room in person before paying deposit.</p>
+            </article>)}</div>; })()}
+          </>}
         </div>}
         {accountRole === "master_admin" && <div className="login-card" style={{ marginTop: 24, width: "min(100%, 900px)" }}>
           <div className="eyebrow">ADMIN TOOLS</div>
