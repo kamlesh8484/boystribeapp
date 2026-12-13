@@ -228,7 +228,8 @@ export default function App() {
   async function handleStudentStatus(student: { id: string }, isActive: boolean) {
     await runStudentAdminAction("set_student_active", student, { is_active: isActive });
   }
-\n
+
+
   async function handleSelfPasswordChange(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (selfNewPassword.length < 8) { setNotice("Password must be at least 8 characters."); return; }
@@ -355,7 +356,9 @@ export default function App() {
                 <td style={{ padding: "12px 8px", borderBottom: "1px solid var(--border, #eee)" }}>{student.student_id || "—"}</td>
                 <td style={{ padding: "12px 8px", borderBottom: "1px solid var(--border, #eee)" }}>{student.role}</td>
                 <td style={{ padding: "12px 8px", borderBottom: "1px solid var(--border, #eee)" }}>{student.preferred_language.toUpperCase()}</td>
-                <td style={{ padding: "12px 8px", borderBottom: "1px solid var(--border, #eee)" }}>{student.is_active ? "Active" : "Inactive"}</td>\n                <td style={{ padding: "12px 8px", borderBottom: "1px solid var(--border, #eee)" }}>{new Date(student.created_at).toLocaleDateString()}</td>\n                <td style={{ padding: "12px 8px", borderBottom: "1px solid var(--border, #eee)", minWidth: 260 }}><div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}><button className="secondary" type="button" onClick={() => { setEditingStudentId(student.id); setEditStudentName(student.full_name ?? ""); setEditStudentLoginId(student.student_id); setEditStudentLanguage(student.preferred_language); setStudentPasswordTarget(""); }}>Edit</button><button className="secondary" type="button" onClick={() => { setStudentPasswordTarget(student.id); setAdminNewPassword(""); setEditingStudentId(""); }}>Change password</button><button className="secondary" type="button" disabled={studentActionLoading === student.id} onClick={() => handleStudentStatus(student, !student.is_active)}>{student.is_active ? "Deactivate" : "Activate"}</button></div></td>
+                <td style={{ padding: "12px 8px", borderBottom: "1px solid var(--border, #eee)" }}>{student.is_active ? "Active" : "Inactive"}</td>
+                <td style={{ padding: "12px 8px", borderBottom: "1px solid var(--border, #eee)" }}>{new Date(student.created_at).toLocaleDateString()}</td>
+                <td style={{ padding: "12px 8px", borderBottom: "1px solid var(--border, #eee)", minWidth: 260 }}><div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}><button className="secondary" type="button" onClick={() => { setEditingStudentId(student.id); setEditStudentName(student.full_name ?? ""); setEditStudentLoginId(student.student_id); setEditStudentLanguage(student.preferred_language); setStudentPasswordTarget(""); }}>Edit</button><button className="secondary" type="button" onClick={() => { setStudentPasswordTarget(student.id); setAdminNewPassword(""); setEditingStudentId(""); }}>Change password</button><button className="secondary" type="button" disabled={studentActionLoading === student.id} onClick={() => handleStudentStatus(student, !student.is_active)}>{student.is_active ? "Deactivate" : "Activate"}</button></div></td>
               </tr>)}</tbody>
             </table>
           </div>}
