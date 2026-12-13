@@ -24,3 +24,10 @@
 .hero-actions{margin-top:8px!important}.hero-actions .primary{min-width:200px!important}
 @media(max-width:420px){.hero{padding:28px 16px!important}.bt-app-features{gap:9px}.bt-float-card{padding:12px 9px;gap:8px}.bt-float-card strong{font-size:11px}.bt-float-card small{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.bt-float-card{animation:none}}
+
+/* Clean homepage: preserve gradient palette, remove decorative overlays/cards */
+.bt-app-icon,.bt-app-features,.bt-float-card{display:none!important}
+.bt-app-intro{background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important}
+.bt-app-kicker{color:#b9b8ff}
+.bt-app-description{color:#c4cbe0}
+.hero::before,.hero::after{display:none!important}
