@@ -13,9 +13,9 @@ type StayListing = { id: string; owner_id: string; listing_type: "room" | "pg" |
 
 const copy = {
   EN: {
-    tagline: "Learn together. Grow together.",
+    tagline: "Learn. Connect. Grow.",
     intro: "Your student community, your space to learn, connect, and move forward.",
-    login: "Login", explore: "Explore BOYSTRIBE", community: "A community built for students",
+    login: "Login", explore: "Explore", community: "A community built for students",
     learning: "Learning resources", connect: "Connect with your tribe", secure: "A safer student space",
     note: "Foundation preview — authentication and student features will be added in upcoming phases.",
     studentId: "Login ID", password: "Password", enterId: "Enter your Login ID", enterPassword: "Enter your password",
@@ -24,7 +24,7 @@ const copy = {
     required: "Please enter your Student ID and password."
   },
   MR: {
-    tagline: "एकत्र शिका. एकत्र प्रगती करा.",
+    tagline: "शिका. जोडा. प्रगती करा.",
     intro: "शिकण्यासाठी, जोडण्यासाठी आणि पुढे जाण्यासाठी विद्यार्थ्यांचे आपले व्यासपीठ.",
     login: "लॉगिन", explore: "BOYSTRIBE पाहा", community: "विद्यार्थ्यांसाठी समुदाय",
     learning: "अभ्यास साहित्य", connect: "आपल्या मित्रांशी जोडा", secure: "सुरक्षित विद्यार्थी व्यासपीठ",
@@ -35,7 +35,7 @@ const copy = {
     required: "कृपया विद्यार्थी ID आणि पासवर्ड टाका."
   },
   HI: {
-    tagline: "साथ सीखें. साथ बढ़ें.",
+    tagline: "सीखें. जुड़ें. बढ़ें.",
     intro: "सीखने, जुड़ने और आगे बढ़ने के लिए छात्रों का अपना मंच.",
     login: "लॉगिन", explore: "BOYSTRIBE देखें", community: "छात्रों के लिए समुदाय",
     learning: "अध्ययन सामग्री", connect: "अपने साथियों से जुड़ें", secure: "सुरक्षित छात्र मंच",
@@ -609,21 +609,16 @@ export default function App() {
         <>
           <section className="hero">
             <div className="hero-copy">
-              <div className="eyebrow"><span className="pulse" /> STUDENT COMMUNITY PLATFORM</div>
               <h1>YOUR PEOPLE.<br /><span>YOUR FUTURE.</span></h1>
               <h2>{t.tagline}</h2>
-              <p>{t.intro}</p>
               <div className="hero-actions">
                 <button className="primary" onClick={() => { setScreen("login"); setNotice(""); }}>{t.login}<ArrowRight size={18} /></button>
                 <button className="secondary" onClick={() => document.getElementById("features")?.scrollIntoView({ behavior: "smooth" })}>{t.explore}</button>
               </div>
-              <div className="trust-line"><ShieldCheck size={16} /> Built with student safety in mind</div>
             </div>
             <div className="hero-art" aria-hidden="true">
               <div className="orbit orbit-one" /><div className="orbit orbit-two" />
               <div className="core"><GraduationCap size={76} strokeWidth={1.4} /></div>
-              <div className="float-card card-top"><Users size={20} /><span>Community</span><b>01</b></div>
-              <div className="float-card card-bottom"><BookOpen size={20} /><span>Learning</span><b>02</b></div>
               <div className="spark spark-a">✦</div><div className="spark spark-b">✧</div>
             </div>
           </section>
