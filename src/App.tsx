@@ -57,6 +57,9 @@ export default function App() {
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [notice, setNotice] = useState("");
+  const [adminStudents, setAdminStudents] = useState<Array<{id:string; student_id:string; full_name:string|null; role:string; preferred_language:string; created_at:string}>>([]);
+  const [studentsLoading, setStudentsLoading] = useState(false);
+  const [studentsError, setStudentsError] = useState("");
   const t = copy[language];
 
   useEffect(() => {
@@ -93,6 +96,23 @@ export default function App() {
 
     void handleRecoveryLink();
   }, []);
+
+  useEffect(() => {
+    if (screen !== "dashboard" || accountRole !== "master_admin" || !supabase) return;
+    let active = true;
+    setStudentsLoading(true);
+    setStudentsError("");
+    supabase.from("student_profiles")
+      .select("id, student_id, full_name, role, preferred_language, created_at")
+      .order("created_at", { ascending: false })
+      .then(({ data, error }) => {
+        if (!active) return;
+        if (error) setStudentsError("Could not load student profiles. Please refresh and try again.");
+        else setAdminStudents(data ?? []);
+        setStudentsLoading(false);
+      });
+    return () => { active = false; };
+  }, [screen, accountRole]);
 
   async function handleLogin(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -169,7 +189,26 @@ export default function App() {
           <p className="login-intro">Welcome{accountName ? ", " + accountName : ""}. You are signed in to your {accountRole === "master_admin" ? "administrator" : "student"} account.</p>
           <div className="login-safety"><ShieldCheck size={16} /> Access is controlled by the role assigned securely in Supabase.</div>
           <button className="primary login-submit" type="button" onClick={async () => { if (supabase) await supabase.auth.signOut(); setAccountRole(null); setAccountName(""); setStudentId(""); setPassword(""); setScreen("home"); setNotice(""); }}>Sign out<ArrowRight size={18} /></button>
-        </div></section>
+        </div>
+        {accountRole === "master_admin" && <div className="login-card" style={{ marginTop: 24, width: "min(100%, 900px)" }}>
+          <div className="eyebrow">ADMIN TOOLS</div>
+          <h2 style={{ marginTop: 8 }}>Student Management</h2>
+          <p className="login-intro">Review student accounts and their assigned Login IDs.</p>
+          {studentsLoading ? <p className="login-notice">Loading student records...</p> : studentsError ? <p className="login-notice" role="alert">{studentsError}</p> : adminStudents.length === 0 ? <p className="login-notice">No student profiles found yet.</p> : <div style={{ overflowX: "auto" }}>
+            <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left" }}>
+              <thead><tr>{["Full name", "Login ID", "Role", "Language", "Created"].map((heading) => <th key={heading} style={{ padding: "12px 8px", borderBottom: "1px solid var(--border, #ddd)" }}>{heading}</th>)}</tr></thead>
+              <tbody>{adminStudents.map((student) => <tr key={student.id}>
+                <td style={{ padding: "12px 8px", borderBottom: "1px solid var(--border, #eee)" }}>{student.full_name || "—"}</td>
+                <td style={{ padding: "12px 8px", borderBottom: "1px solid var(--border, #eee)" }}>{student.student_id || "—"}</td>
+                <td style={{ padding: "12px 8px", borderBottom: "1px solid var(--border, #eee)" }}>{student.role}</td>
+                <td style={{ padding: "12px 8px", borderBottom: "1px solid var(--border, #eee)" }}>{student.preferred_language.toUpperCase()}</td>
+                <td style={{ padding: "12px 8px", borderBottom: "1px solid var(--border, #eee)" }}>{new Date(student.created_at).toLocaleDateString()}</td>
+              </tr>)}</tbody>
+            </table>
+          </div>}
+          <button className="secondary" type="button" style={{ marginTop: 16 }} onClick={() => { setStudentsLoading(true); setStudentsError(""); supabase?.from("student_profiles").select("id, student_id, full_name, role, preferred_language, created_at").order("created_at", { ascending: false }).then(({ data, error }) => { if (error) setStudentsError("Could not load student profiles."); else setAdminStudents(data ?? []); setStudentsLoading(false); }); }}>Refresh student list</button>
+        </div>}
+        </section>
       ) : screen === "login" ? (
         <section className="login-section">
           <button className="back-link" onClick={() => { setScreen("home"); setNotice(""); }}><ArrowLeft size={16} /> {t.back}</button>
