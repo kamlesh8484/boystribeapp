@@ -135,15 +135,16 @@ export default function App() {
 
  
   useEffect(() => {
-    if (screen !== "dashboard" || accountRole !== "student" || !supabase) return;
+    const client = supabase;
+    if (screen !== "dashboard" || accountRole !== "student" || !client) return;
     let active = true;
     setProfileLoading(true);
-    supabase.auth.getUser().then(async ({ data: authData, error: authError }) => {
+    client.auth.getUser().then(async ({ data: authData, error: authError }) => {
       if (authError || !authData.user) {
         if (active) { setNotice("Could not load your account profile. Please sign in again."); setProfileLoading(false); }
         return;
       }
-      const { data, error } = await supabase.from("student_profiles").select("student_id, full_name, email, preferred_language, created_at").eq("id", authData.user.id).maybeSingle();
+      const { data, error } = await client.from("student_profiles").select("student_id, full_name, email, preferred_language, created_at").eq("id", authData.user.id).maybeSingle();
       if (!active) return;
       if (error || !data) setNotice("Could not load your profile details.");
       else setStudentProfile(data);
