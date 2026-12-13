@@ -74,7 +74,8 @@ export default function App() {
   const [studentPasswordTarget, setStudentPasswordTarget] = useState("");
   const [adminNewPassword, setAdminNewPassword] = useState("");
   const [studentActionLoading, setStudentActionLoading] = useState("");
-  const [studentProfile, setStudentProfile] = useState<{student_id:string; full_name:string|null; email:string|null; preferred_language:string; created_at:string}|null>(null);\n  const [currentAuthUserId, setCurrentAuthUserId] = useState("");
+  const [studentProfile, setStudentProfile] = useState<{student_id:string; full_name:string|null; email:string|null; preferred_language:string; created_at:string}|null>(null);
+  const [currentAuthUserId, setCurrentAuthUserId] = useState("");
   const [profileLoading, setProfileLoading] = useState(false);
   const [selfNewPassword, setSelfNewPassword] = useState("");
   const [selfConfirmPassword, setSelfConfirmPassword] = useState("");
@@ -173,7 +174,8 @@ export default function App() {
         if (active) { setNotice("Could not load your account profile. Please sign in again."); setProfileLoading(false); }
         return;
       }
-      setCurrentAuthUserId(authData.user.id);\n      const { data, error } = await client.from("student_profiles").select("student_id, full_name, email, preferred_language, created_at").eq("id", authData.user.id).maybeSingle();
+      setCurrentAuthUserId(authData.user.id);
+      const { data, error } = await client.from("student_profiles").select("student_id, full_name, email, preferred_language, created_at").eq("id", authData.user.id).maybeSingle();
       if (!active) return;
       if (error || !data) setNotice("Could not load your profile details.");
       else setStudentProfile(data);
