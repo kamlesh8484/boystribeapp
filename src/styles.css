@@ -292,3 +292,38 @@ table td{color:rgba(232,230,221,.86)}
 /* Avoid showing the public/login screen while persisted auth is being restored */
 .auth-restoring .login-section,.auth-restoring .hero,.auth-restoring .features,.auth-restoring footer{visibility:hidden}
 .auth-restoring{min-height:100vh}
+
+/* Clear, accessible session-restoration state instead of a blank toolbar-only screen */
+.auth-restoring::after{
+  content:"Restoring your secure session…";
+  position:fixed;
+  inset:68px 0 0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding-top:42px;
+  box-sizing:border-box;
+  background:rgba(9,22,42,.96);
+  color:#B6B3A4;
+  font-size:13px;
+  font-weight:600;
+  letter-spacing:.025em;
+  z-index:15;
+  pointer-events:none;
+}
+.auth-restoring::before{
+  content:"";
+  position:fixed;
+  top:calc(50% - 30px);
+  left:calc(50% - 18px);
+  width:36px;
+  height:36px;
+  border:3px solid rgba(182,179,164,.2);
+  border-top-color:#B6B3A4;
+  border-radius:50%;
+  animation:boystribe-session-spin .8s linear infinite;
+  z-index:16;
+  pointer-events:none;
+}
+@keyframes boystribe-session-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.auth-restoring::before{animation-duration:2.4s}}
