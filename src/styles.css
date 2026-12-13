@@ -458,3 +458,45 @@ select option{background:#fff;color:#182641}
 .login-card form[style*="grid"]{background:rgba(246,249,255,.75)!important;border-color:#d5e0ef!important}
 .login-card article a{color:#4c62ce}
 @media(prefers-contrast:more){body{color:#101c33}.login-intro,.feature p,.settings-group small{color:#3f526f!important}.login-card,.feature,.student-home-tile{border-color:#9aabc4!important}}
+
+/* BOYSTRIBE LIQUID GLASS detailed contrast + depth polish — UI only */
+:root{color-scheme:light;--bt-ink:#182744;--bt-copy:#4d6280;--bt-glass-edge:rgba(255,255,255,.94)}
+body{background-color:#f4f7ff!important;color:var(--bt-ink)!important}
+body::before{inset:-30%;filter:blur(32px) saturate(130%);opacity:.98;will-change:transform}
+.topbar{background:rgba(255,255,255,.62)!important;border:1px solid var(--bt-glass-edge)!important;box-shadow:0 12px 36px #4664a016,inset 0 1px white!important;backdrop-filter:blur(32px) saturate(180%)!important;-webkit-backdrop-filter:blur(32px) saturate(180%)!important}
+.brand,.brand span:not(.brand-mark){color:#1a2b49!important}.brand-mark{border:1px solid #ffffffc7!important;box-shadow:0 8px 22px #536de838!important}
+.hero::before{background:linear-gradient(135deg,#ffffffc7,#eff7ff78)!important;border:1px solid #fffffff0!important;box-shadow:0 28px 80px #4967a41f,inset 0 1px white!important;backdrop-filter:blur(34px) saturate(180%)!important;-webkit-backdrop-filter:blur(34px) saturate(180%)!important}
+.hero h1,.hero h2,.section-heading h2,.login-card h1,.login-card h2,.login-card h3,.student-home-heading h2,.student-settings-heading h2{color:#192a47!important}
+.hero p,.feature p,.trust-line,.login-intro,.student-settings-page p{color:#526783!important}
+.eyebrow,.section-heading>span,.sidebar-caption{color:#465fc9!important}
+.hero h1 span{background:linear-gradient(100deg,#526de8,#159eaf 52%,#8160d6)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+.primary{background:linear-gradient(135deg,#5d79ef,#7863d8)!important;color:white!important;border:1px solid #ffffffb8!important;box-shadow:0 12px 28px #5b6fdc3d,inset 0 1px #ffffff4d!important}
+.secondary{background:#ffffffc2!important;color:#2a3e5e!important;border:1px solid #cbd9ef!important;box-shadow:0 8px 22px #4664a012!important;backdrop-filter:blur(24px) saturate(165%)!important}
+.core{background:linear-gradient(145deg,#ffffffe6,#e0efffa8)!important;border:1px solid #fffffff5!important;box-shadow:0 28px 80px #5f81ca38,inset 0 1px white!important;color:#6077df!important;backdrop-filter:blur(32px) saturate(180%)!important}
+.orbit{border-color:#6684e259!important}.orbit-two{border-color:#39bec355!important}
+.float-card{background:#ffffffc7!important;border:1px solid #fffffff5!important;color:#293e5d!important;box-shadow:0 18px 45px #4a69a529,inset 0 1px white!important;backdrop-filter:blur(30px) saturate(180%)!important}
+.float-card span{color:#293e5d!important}.float-card b{color:#536de8!important}
+.feature{background:linear-gradient(145deg,#ffffffdc,#f0f7ffc2)!important;border:1px solid #fffffff5!important;box-shadow:0 18px 44px #506eaa1f,inset 0 1px white!important;backdrop-filter:blur(28px) saturate(175%)!important}
+.login-section:not(:has(.student-workspace))::before{opacity:.9;filter:blur(24px)}
+.login-card,.student-home-panel,.student-web-sidebar{background:linear-gradient(145deg,#ffffffe0,#eff6ffbf)!important;border:1px solid #fffffff5!important;box-shadow:0 26px 75px #405e9c29,inset 0 1px white!important;color:#1b2b48!important;backdrop-filter:blur(34px) saturate(180%)!important;-webkit-backdrop-filter:blur(34px) saturate(180%)!important}
+.login-card label,.settings-group label{color:#2d4262!important}
+.login-card input,.login-card select,.login-card textarea,.settings-group input:not([type=checkbox]),.settings-group select,.settings-group textarea{background:#ffffffe6!important;color:#182744!important;border:1px solid #c6d5eb!important;box-shadow:inset 0 1px 2px #3553820a!important}
+.login-card input::placeholder,.login-card textarea::placeholder{color:#7385a0!important}
+.login-notice{background:#ebf2ffeb!important;color:#304a73!important;border:1px solid #cddcf7!important}
+.login-safety{color:#617590!important}.login-safety svg{color:#169f91!important}
+.student-home-tile,.account-identity-card{background:linear-gradient(145deg,#ffffffe6,#eff6ffbF)!important;border:1px solid #fffffff5!important;box-shadow:0 13px 34px #4b69a51a,inset 0 1px white!important;color:#243957!important;backdrop-filter:blur(28px) saturate(175%)!important}
+.student-home-tile strong,.student-home-tile small,.account-identity-main strong,.account-identity-main span{color:#2b405f!important}.student-home-tile small{opacity:1!important}
+.sidebar-nav-item{color:#526783!important}.sidebar-nav-item.active{background:linear-gradient(135deg,#e5edffef,#e7f8ffe0)!important;border-color:#cbd9f5!important;color:#263b60!important}
+.sidebar-nav-item svg,.tile-icon,.student-welcome-mark,.account-avatar{color:#536de8!important}
+.student-bottom-nav{background:#ffffffd1!important;border:1px solid #fffffff5!important;box-shadow:0 18px 48px #43609c2e,inset 0 1px white!important;backdrop-filter:blur(32px) saturate(180%)!important}
+.nav-item{color:#657894!important}.nav-item.active{background:linear-gradient(135deg,#e7edff,#eaf8ff)!important;color:#2e4772!important}
+.settings-group,.settings-password-block,.settings-row-action{background:#ffffffb0!important;border:1px solid #ffffffe6!important;box-shadow:0 12px 30px #4c69a417,inset 0 1px white!important;border-radius:20px!important;color:#2c4160!important;backdrop-filter:blur(28px) saturate(170%)!important}
+.settings-group-title strong,.settings-password-block h3{color:#1b2b48!important}.settings-group small,.settings-info-note{color:#536884!important}
+.login-card table{background:#ffffffdb!important;border:1px solid #cfdbed!important}.login-card table th{background:linear-gradient(90deg,#eaf0ff,#e8f7ff)!important;color:#3f56bb!important}.login-card table td{background:#ffffff8f!important;color:#2b405f!important}.login-card table td,.login-card table th{border-bottom-color:#d9e3f1!important}
+.login-card article{background:#ffffffd6!important;border:1px solid #fffffff5!important;color:#2a3e5c!important;box-shadow:0 10px 28px #4664a017!important;backdrop-filter:blur(28px) saturate(175%)!important}.login-card article strong{color:#1b2b48!important}
+.module-status{background:#edf5ffbF!important;border:1px solid #d5e2f4!important;color:#4c6280!important}
+footer{color:#4d6280!important;border-color:#d5e0f0!important}.footer-note{color:#72839d!important}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #566fe28c!important;outline-offset:3px!important}
+@media(hover:hover){.feature,.student-home-tile,.login-card,.student-home-panel{transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}.feature:hover,.student-home-tile:not(.informational):hover{transform:translateY(-3px);box-shadow:0 22px 52px #4b69a529,inset 0 1px white!important}}
+@media(max-width:760px){.topbar{background:#ffffffb3!important}.login-card,.student-home-panel{border-radius:22px!important}.student-bottom-nav{background:#ffffffe0!important}}
+@media(prefers-reduced-motion:reduce){body::before,.login-section:not(:has(.student-workspace))::before{animation:none!important}}
