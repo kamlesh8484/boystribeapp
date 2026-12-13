@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useState } from "react";
-import { ArrowLeft, ArrowRight, BedDouble, BookOpen, GraduationCap, Languages, MapPin, ShieldCheck, Users } from "lucide-react";
+import { ArrowLeft, ArrowRight, BedDouble, Bell, BookOpen, GraduationCap, House, Languages, MapPin, MoreHorizontal, ShieldCheck, Users, UserRound, Settings, CircleHelp, LogOut } from "lucide-react";
 import {
   signInWithStudentId,
   sendPasswordResetEmail,
@@ -84,7 +84,7 @@ export default function App() {
   const [noticeTitle, setNoticeTitle] = useState("");
   const [noticeBody, setNoticeBody] = useState("");
   const [noticeSaving, setNoticeSaving] = useState(false);
-  const [studentTab, setStudentTab] = useState<"home" | "stay">("home");
+  const [studentTab, setStudentTab] = useState<"home" | "notices" | "stay" | "study" | "profile">("home");
   const [stayListings, setStayListings] = useState<StayListing[]>([]);
   const [stayLoading, setStayLoading] = useState(false);
   const [stayError, setStayError] = useState("");
@@ -108,6 +108,7 @@ export default function App() {
   const [staySaving, setStaySaving] = useState(false);
   const [stayRequestMessages, setStayRequestMessages] = useState<Record<string, string>>({});
   const [stayRequesting, setStayRequesting] = useState("");
+  const [moreMenuOpen, setMoreMenuOpen] = useState(false);
   const t = copy[language];
 
   useEffect(() => {
@@ -401,7 +402,7 @@ export default function App() {
       </header>
 
       {screen === "dashboard" ? (
-        <section className="login-section"><div className="login-card">
+        <section className={`login-section ${accountRole === "student" ? "student-app student-tab-" + studentTab : "admin-app"}`}><div className="login-card dashboard-account-card">
           <div className="login-mark">{accountRole === "master_admin" ? <ShieldCheck size={34} /> : <GraduationCap size={34} />}</div>
           <div className="eyebrow">{accountRole === "master_admin" ? "BOYSTRIBE ADMIN PORTAL" : "BOYSTRIBE STUDENT PORTAL"}</div>
           <h1>{accountRole === "master_admin" ? "Admin Dashboard" : "Student Dashboard"}</h1>
@@ -410,7 +411,7 @@ export default function App() {
           <button className="primary login-submit" type="button" onClick={async () => { if (supabase) await supabase.auth.signOut(); setAccountRole(null); setAccountName(""); setStudentId(""); setPassword(""); setScreen("home"); setNotice(""); }}>Sign out<ArrowRight size={18} /></button>
         </div>
 
-        {accountRole === "student" && <div className="login-card" style={{ marginTop: 24, width: "min(100%, 900px)", textAlign: "left" }}>
+        {accountRole === "student" && <div className="login-card student-panel student-home-panel" style={{ marginTop: 24, width: "min(100%, 900px)", textAlign: "left" }}>
           <div className="eyebrow">STUDENT HOME</div>
           <h2 style={{ marginTop: 8 }}>Welcome, {accountName || "Student"}!</h2>
           <p className="login-intro">Welcome to your BOYSTRIBE student dashboard. Your learning space starts here.</p>
@@ -424,7 +425,7 @@ export default function App() {
             {adminNotices.length === 0 ? <p className="login-intro">No notices yet. New announcements from your admin will appear here.</p> : <div style={{ display: "grid", gap: 12, marginTop: 14 }}>{adminNotices.map((item) => <article key={item.id} style={{ padding: 14, border: "1px solid var(--border, #ddd)", borderRadius: 12 }}><h4 style={{ margin: "0 0 8px" }}>{item.title}</h4><p style={{ whiteSpace: "pre-wrap", margin: 0 }}>{item.body}</p><p className="login-intro" style={{ marginTop: 8, fontSize: 12 }}>{new Date(item.created_at).toLocaleString()}</p></article>)}</div>}
           </div>
         </div>}
-        {accountRole === "student" && <div className="login-card" style={{ marginTop: 24, width: "min(100%, 900px)", textAlign: "left" }}>
+        {accountRole === "student" && <div className="login-card student-panel student-profile-panel" style={{ marginTop: 24, width: "min(100%, 900px)", textAlign: "left" }}>
           <div className="eyebrow">MY ACCOUNT</div>
           <h2 style={{ marginTop: 8 }}>My Profile</h2>
           {profileLoading ? <p className="login-notice">Loading your profile...</p> : studentProfile ? <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 14, margin: "18px 0" }}>
@@ -445,11 +446,7 @@ export default function App() {
             </form>
           </div>
         </div>}
-        {accountRole === "student" && <div className="login-card" style={{ marginTop: 20, width: "min(100%, 900px)", textAlign: "left" }}>
-          <nav aria-label="Student bottom menu" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, padding: 8, borderRadius: 14, background: "var(--surface, #f3f4f6)", marginBottom: 18 }}>
-            <button type="button" className={studentTab === "home" ? "primary" : "secondary"} onClick={() => setStudentTab("home")}><GraduationCap size={16} /> Home</button>
-            <button type="button" className={studentTab === "stay" ? "primary" : "secondary"} onClick={() => setStudentTab("stay")}><BedDouble size={16} /> Room / PG</button>
-          </nav>
+        {accountRole === "student" && <div className="login-card student-panel student-stay-panel" style={{ marginTop: 20, width: "min(100%, 900px)", textAlign: "left" }}>
           {studentTab === "stay" && <>
             <div className="eyebrow">BOYSTRIBE STAY</div>
             <h2 style={{ marginTop: 8 }}>Room, PG & Roommate Finder</h2>
@@ -487,6 +484,10 @@ export default function App() {
               <p className="login-intro" style={{ fontSize: 12, marginTop: 8 }}>Contact: {item.contact_phone} · Verify the room in person before paying deposit.</p>
             </article>)}</div>; })()}
           </>}
+        </div>}
+        {accountRole === "student" && <div className="login-card student-panel student-study-panel" style={{ marginTop: 20, width: "min(100%, 900px)", textAlign: "left" }}>
+          <div className="eyebrow">STUDENT LEARNING SPACE</div><h2 style={{ marginTop: 8 }}>Study Hub</h2><p className="login-intro">Your learning resources and study tools will be organized here.</p>
+          <div className="study-feature-grid"><article><BookOpen size={25}/><h3>Study Materials</h3><p>Notes and learning resources in one place.</p></article><article><GraduationCap size={25}/><h3>Student Resources</h3><p>Helpful academic resources for your journey.</p></article><article><Users size={25}/><h3>Study Together</h3><p>Find your student community and learn together.</p></article></div>
         </div>}
         {accountRole === "master_admin" && <div className="login-card" style={{ marginTop: 24, width: "min(100%, 900px)" }}>
           <div className="eyebrow">ADMIN TOOLS</div>
@@ -541,6 +542,15 @@ export default function App() {
           <button className="secondary" type="button" style={{ marginTop: 16 }} onClick={() => { setStudentsLoading(true); setStudentsError(""); supabase?.from("student_profiles").select("id, student_id, full_name, role, preferred_language, created_at, is_active").order("created_at", { ascending: false }).then(({ data, error }) => { if (error) setStudentsError("Could not load student profiles."); else setAdminStudents(data ?? []); setStudentsLoading(false); }); }}>Refresh student list</button>
           </div>
         </div>}
+        {accountRole === "student" && <><nav className="student-bottom-nav" aria-label="Main navigation">
+          <button type="button" className={studentTab === "home" ? "active" : ""} onClick={() => { setStudentTab("home"); setMoreMenuOpen(false); }}><House size={21}/><span>Home</span></button>
+          <button type="button" className={studentTab === "notices" ? "active" : ""} onClick={() => { setStudentTab("notices"); setMoreMenuOpen(false); }}><Bell size={21}/><span>Notices</span></button>
+          <button type="button" className={studentTab === "stay" ? "active" : ""} onClick={() => { setStudentTab("stay"); setMoreMenuOpen(false); }}><BedDouble size={21}/><span>Stay</span></button>
+          <button type="button" className={studentTab === "study" ? "active" : ""} onClick={() => { setStudentTab("study"); setMoreMenuOpen(false); }}><BookOpen size={21}/><span>Study</span></button>
+          <button type="button" className={studentTab === "profile" ? "active" : ""} onClick={() => { setStudentTab("profile"); setMoreMenuOpen(false); }}><UserRound size={21}/><span>Profile</span></button>
+        </nav><button className="student-more-button" aria-label="More options" type="button" onClick={() => setMoreMenuOpen((open) => !open)}><MoreHorizontal size={24}/></button>
+        {moreMenuOpen && <div className="student-more-menu"><div className="more-menu-heading">More options</div><button type="button" onClick={() => { setStudentTab("profile"); setMoreMenuOpen(false); }}><UserRound size={17}/> My Profile</button><button type="button" onClick={() => { setMoreMenuOpen(false); setNotice("Settings options will be added here."); }}><Settings size={17}/> Settings</button><button type="button" onClick={() => { setMoreMenuOpen(false); setNotice("Help & support will be available here."); }}><CircleHelp size={17}/> Help & Support</button><button type="button" onClick={async () => { if (supabase) await supabase.auth.signOut(); setAccountRole(null); setAccountName(""); setStudentId(""); setPassword(""); setScreen("home"); setNotice(""); setMoreMenuOpen(false); }}><LogOut size={17}/> Sign out</button></div>}
+        </>}
         </section>
       ) : screen === "login" ? (
         <section className="login-section">
