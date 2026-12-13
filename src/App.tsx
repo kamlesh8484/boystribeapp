@@ -133,26 +133,44 @@ export default function App() {
     if (recoveryParams.get("type") === "recovery") { setIsSessionRestoring(false); return; }
 
     let active = true;
+    // Keep the app shell visible during auth restoration, but never leave the
+    // page hidden forever if the auth/profile request stalls.
+    const restoreFallback = window.setTimeout(() => {
+      if (active) setIsSessionRestoring(false);
+    }, 7000);
+
     async function restoreSignedInScreen() {
-      const { data: sessionData, error: sessionError } = await client!.auth.getSession();
-      if (sessionError || !sessionData.session) return;
-      const { data: authData, error: authError } = await client!.auth.getUser();
-      if (!active || authError || !authData.user) return;
-      const { data: profile, error: profileError } = await client!
-        .from("student_profiles")
-        .select("role, full_name, preferred_language")
-        .eq("id", authData.user.id)
-        .maybeSingle();
-      if (!active || profileError || !profile || (profile.role !== "student" && profile.role !== "master_admin")) return;
-      setAccountRole(profile.role);
-      setAccountName(profile.full_name ?? "");
-      if (profile.preferred_language === "mr") setLanguage("MR");
-      else if (profile.preferred_language === "hi") setLanguage("HI");
-      else setLanguage("EN");
-      setScreen("dashboard");
+      try {
+        const { data: sessionData, error: sessionError } = await client!.auth.getSession();
+        if (sessionError || !sessionData.session) return;
+        const { data: authData, error: authError } = await client!.auth.getUser();
+        if (!active || authError || !authData.user) return;
+        const { data: profile, error: profileError } = await client!
+          .from("student_profiles")
+          .select("role, full_name, preferred_language")
+          .eq("id", authData.user.id)
+          .maybeSingle();
+        if (!active || profileError || !profile || (profile.role !== "student" && profile.role !== "master_admin")) return;
+        setAccountRole(profile.role);
+        setAccountName(profile.full_name ?? "");
+        if (profile.preferred_language === "mr") setLanguage("MR");
+        else if (profile.preferred_language === "hi") setLanguage("HI");
+        else setLanguage("EN");
+        setScreen("dashboard");
+      } catch {
+        // If session restoration fails, show the public screen and allow sign-in.
+      } finally {
+        if (active) {
+          window.clearTimeout(restoreFallback);
+          setIsSessionRestoring(false);
+        }
+      }
     }
     void restoreSignedInScreen();
-    return () => { active = false; };
+    return () => {
+      active = false;
+      window.clearTimeout(restoreFallback);
+    };
   }, []);
 
   useEffect(() => {
