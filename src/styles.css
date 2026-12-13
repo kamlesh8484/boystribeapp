@@ -525,3 +525,22 @@ body::before{background:radial-gradient(ellipse at 15% 18%,rgba(255,255,255,.92)
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #685D54ad!important;outline-offset:3px!important}
 @media(hover:hover){.feature,.student-home-tile,.login-card,.student-home-panel{transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}.feature:hover,.student-home-tile:not(.informational):hover{transform:translateY(-3px);box-shadow:0 20px 46px rgba(68,56,44,.16),inset 0 1px white!important}}
 @media(max-width:760px){.topbar{background:#faf7f2c7!important}.login-card,.student-home-panel{border-radius:22px!important}.student-bottom-nav{background:#faf7f2e6!important}}
+
+
+/* iOS-inspired Liquid Glass refinement — Milk/Oat + Taupe + Mocha */
+:root{--lg-glass:rgba(250,247,242,.58);--lg-edge:rgba(255,255,255,.92);--lg-glint:rgba(255,255,255,.72);--lg-shadow:rgba(68,56,44,.13)}
+/* Fluid ambient wallpaper */
+body{background:linear-gradient(135deg,#E5DED2 0%,#f8f4ed 38%,#ded3c5 72%,#f5eee5 100%)!important;background-attachment:fixed!important}
+body::before{background:radial-gradient(ellipse at 12% 18%,rgba(255,255,255,.88),transparent 35%),radial-gradient(ellipse at 82% 24%,rgba(163,147,130,.38),transparent 38%),radial-gradient(ellipse at 68% 78%,rgba(104,93,84,.2),transparent 42%),radial-gradient(ellipse at 28% 82%,rgba(255,255,255,.48),transparent 36%)!important;animation:boystribe-glass-drift 22s ease-in-out infinite alternate!important}
+@keyframes boystribe-glass-drift{0%{transform:translate3d(-1.5%,0,0) scale(1)}50%{transform:translate3d(1%,1.2%,0) scale(1.035)}100%{transform:translate3d(2%,-1%,0) scale(1.06)}}
+/* High quality glass: translucency, blur, layered edge light */
+.topbar,.hero::before,.feature,.login-card,.student-home-panel,.student-web-sidebar,.student-home-tile,.account-identity-card,.student-bottom-nav,.settings-group,.settings-password-block,.settings-row-action,.float-card,.core,.language-picker,.secondary,.student-actionbar .action-icon{backdrop-filter:blur(30px) saturate(155%)!important;-webkit-backdrop-filter:blur(30px) saturate(155%)!important}
+.feature,.login-card,.student-home-panel,.student-web-sidebar,.student-home-tile,.account-identity-card,.settings-group,.settings-password-block,.settings-row-action{box-shadow:0 18px 46px var(--lg-shadow),inset 0 1px 0 var(--lg-glint),inset 0 0 0 1px rgba(255,255,255,.32)!important}
+/* subtle specular sheen across glass surfaces */
+.feature,.login-card,.student-home-panel,.student-home-tile,.account-identity-card,.settings-group,.settings-password-block,.settings-row-action,.student-bottom-nav,.topbar{position:relative;isolation:isolate;overflow:hidden}
+.feature::after,.login-card::after,.student-home-panel::after,.student-home-tile::after,.account-identity-card::after,.settings-group::after,.settings-password-block::after,.settings-row-action::after,.student-bottom-nav::after,.topbar::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(125deg,rgba(255,255,255,.34) 0%,rgba(255,255,255,.08) 24%,transparent 48%,rgba(255,255,255,.12) 100%);opacity:.62;z-index:-1}
+.primary,.secondary,.action-icon,.nav-item,.sidebar-nav-item{transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s ease,background .22s ease,border-color .22s ease}
+.primary{box-shadow:0 10px 24px rgba(68,56,44,.18),inset 0 1px 0 rgba(255,255,255,.42),inset 0 -1px 0 rgba(35,35,35,.12)!important}
+.primary:hover,.secondary:hover,.action-icon:hover{transform:translateY(-1px)}
+.student-bottom-nav{border-radius:26px!important;background:rgba(250,247,242,.62)!important}
+@media(prefers-reduced-motion:reduce){body::before{animation:none!important}.primary,.secondary,.action-icon,.nav-item,.sidebar-nav-item{transition:none!important}}
