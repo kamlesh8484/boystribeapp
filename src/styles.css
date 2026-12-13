@@ -585,3 +585,18 @@ body::before{background:radial-gradient(ellipse at 12% 18%,rgba(255,255,255,.62)
 .account-panel-heading .account-settings-menu svg{color:#685D54!important;stroke:#685D54!important}
 .account-panel-heading .account-settings-menu span{color:#403a35!important}
 .account-panel-heading .account-settings-menu:hover{background:linear-gradient(145deg,#ffffff,#E5DED2)!important;border-color:#A39382!important;box-shadow:0 10px 24px rgba(68,56,44,.14),inset 0 1px white!important}
+
+/* Admin dashboard: prevent nested modules, long labels, and data tables from overflowing their cards */
+.admin-dashboard-shell{width:min(100%,900px)!important;min-width:0;overflow:visible!important;display:grid;gap:16px;padding:clamp(14px,2.5vw,28px)!important}
+.admin-dashboard-shell>*{min-width:0;max-width:100%}
+.admin-dashboard-shell h1,.admin-dashboard-shell h2,.admin-dashboard-shell h3,.admin-dashboard-shell p,.admin-dashboard-shell label,.admin-dashboard-shell strong,.admin-dashboard-shell small{overflow-wrap:anywhere;word-break:normal}
+.admin-dashboard-shell input,.admin-dashboard-shell select,.admin-dashboard-shell textarea,.admin-dashboard-shell button{box-sizing:border-box;max-width:100%;min-width:0}
+.admin-dashboard-shell form[style*="grid"],.admin-dashboard-shell div[style*="grid"]{min-width:0}
+.admin-dashboard-shell form label{display:block;min-width:0;line-height:1.55}
+.admin-dashboard-shell form label input,.admin-dashboard-shell form label select,.admin-dashboard-shell form label textarea{display:block;width:100%;margin-top:6px}
+.admin-dashboard-shell .login-card{width:100%!important;max-width:100%!important;min-width:0;overflow:visible!important;margin:0!important;padding:clamp(14px,2vw,22px)!important}
+.admin-dashboard-shell table{min-width:680px;max-width:none}
+.admin-dashboard-shell>div[style*="overflowX"]{max-width:100%;overflow-x:auto!important}
+.admin-dashboard-shell button{white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+.admin-dashboard-shell article{min-width:0;overflow-wrap:anywhere}
+@media(max-width:600px){.admin-dashboard-shell{padding:13px!important;gap:12px}.admin-dashboard-shell form[style*="grid"]{grid-template-columns:minmax(0,1fr)!important}.admin-dashboard-shell table{min-width:640px}}
