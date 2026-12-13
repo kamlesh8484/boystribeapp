@@ -75,6 +75,18 @@ Deno.serve(async (req: Request) => {
     authUserId = profile.id;
   }
 
+  // Enforce profile activation and role on the server before checking credentials.
+  // This prevents deactivated accounts from signing in through the Student ID endpoint.
+  const { data: profile, error: profileError } = await adminClient
+    .from("student_profiles")
+    .select("role, is_active")
+    .eq("id", authUserId)
+    .maybeSingle();
+
+  if (profileError || !profile || !profile.is_active || (profile.role !== "student" && profile.role !== "master_admin")) {
+    return jsonResponse({ ok: false, message: "Student ID or password is incorrect." }, 401);
+  }
+
   const { data: userData, error: userError } = await adminClient.auth.admin.getUserById(authUserId);
   const email = userData.user?.email;
   if (userError || !email) {
