@@ -51,6 +51,7 @@ const copy = {
 export default function App() {
   const [language, setLanguage] = useState<Language>("EN");
   const [screen, setScreen] = useState<Screen>("home");
+  const [isSessionRestoring, setIsSessionRestoring] = useState(true);
   const [activeDashTab, setActiveDashTab] = useState<"home" | "notices" | "stay" | "study" | "account" | "settings">("home");
   const [studentId, setStudentId] = useState("");
   const [accountRole, setAccountRole] = useState<"student" | "master_admin" | null>(null);
@@ -127,9 +128,9 @@ export default function App() {
   // Restore the signed-in dashboard after a browser refresh; the Supabase session is persisted locally.
   useEffect(() => {
     const client = supabase;
-    if (!client) return;
+    if (!client) { setIsSessionRestoring(false); return; }
     const recoveryParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
-    if (recoveryParams.get("type") === "recovery") return;
+    if (recoveryParams.get("type") === "recovery") { setIsSessionRestoring(false); return; }
 
     let active = true;
     async function restoreSignedInScreen() {
@@ -372,7 +373,7 @@ export default function App() {
   }
 
   return (
-    <main className={Capacitor.isNativePlatform() ? "app-shell native-app-shell" : "app-shell web-shell"}>
+    <main className={`${Capacitor.isNativePlatform() ? "app-shell native-app-shell" : "app-shell web-shell"}${isSessionRestoring ? " auth-restoring" : ""}`}>
       <header className="topbar">
         <button className="brand" onClick={() => { setScreen("home"); setNotice(""); }} aria-label="BOYSTRIBE home">
           <span className="brand-mark">B</span><span>BOYSTRIBE</span>
