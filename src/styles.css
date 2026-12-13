@@ -170,3 +170,26 @@ table td{color:rgba(232,230,221,.86)}
 .settings-group input[type=checkbox]{width:20px;height:20px;accent-color:#738197;cursor:pointer}
 .settings-group label{display:block;margin:8px 0;color:rgba(232,230,221,.86);font-size:12px;font-weight:700}
 .settings-group button:disabled{opacity:.6;cursor:wait}
+
+
+/* Functional light appearance theme for the student portal */
+.app-shell[data-appearance="light"]{background:#f4f6fb;color:#172033}
+.app-shell[data-appearance="light"] body{background:#f4f6fb;color:#172033}
+.app-shell[data-appearance="light"] .topbar{border-color:rgba(23,32,51,.12)}
+.app-shell[data-appearance="light"] .brand,.app-shell[data-appearance="light"] .hero h1,.app-shell[data-appearance="light"] .hero h2,.app-shell[data-appearance="light"] .section-heading h2,.app-shell[data-appearance="light"] footer,.app-shell[data-appearance="light"] .feature h3{color:#172033}
+.app-shell[data-appearance="light"] .hero p,.app-shell[data-appearance="light"] .feature p,.app-shell[data-appearance="light"] .login-intro,.app-shell[data-appearance="light"] .sidebar-footnote,.app-shell[data-appearance="light"] .settings-group-title small,.app-shell[data-appearance="light"] .settings-row-action small{color:#58647a}
+.app-shell[data-appearance="light"] .student-web-sidebar,.app-shell[data-appearance="light"] .student-home-panel,.app-shell[data-appearance="light"] .student-settings-page,.app-shell[data-appearance="light"] .login-card{background:linear-gradient(145deg,#fff,#f1f4fa);border-color:rgba(23,32,51,.12);box-shadow:0 12px 34px rgba(23,32,51,.08)}
+.app-shell[data-appearance="light"] .sidebar-nav-item{color:#44516a}
+.app-shell[data-appearance="light"] .sidebar-nav-item.active{background:#e5ebf7;color:#172033;border-color:#d3dced;box-shadow:inset 3px 0 0 #3e5982}
+.app-shell[data-appearance="light"] .student-home-tile,.app-shell[data-appearance="light"] .settings-group,.app-shell[data-appearance="light"] .settings-language,.app-shell[data-appearance="light"] .settings-row-action,.app-shell[data-appearance="light"] .account-identity-card{background:#fff;border-color:rgba(23,32,51,.12);color:#172033}
+.app-shell[data-appearance="light"] .student-home-tile strong,.app-shell[data-appearance="light"] .account-identity-main strong,.app-shell[data-appearance="light"] .account-id-chip strong,.app-shell[data-appearance="light"] .settings-group-title strong,.app-shell[data-appearance="light"] .settings-row-action strong{color:#172033}
+.app-shell[data-appearance="light"] .student-home-tile small,.app-shell[data-appearance="light"] .account-identity-main span,.app-shell[data-appearance="light"] .settings-language span{color:#58647a}
+.app-shell[data-appearance="light"] .settings-language.active{background:#e5ebf7;border-color:#9eafce}
+.app-shell[data-appearance="light"] .settings-language.active span{color:#3e5982}
+.app-shell[data-appearance="light"] .settings-group textarea,.app-shell[data-appearance="light"] .settings-group select,.app-shell[data-appearance="light"] .login-card input,.app-shell[data-appearance="light"] .login-card select{background:#fff;color:#172033;border-color:#cbd3e1}
+.app-shell[data-appearance="light"] .settings-info-note,.app-shell[data-appearance="light"] .module-status,.app-shell[data-appearance="light"] .login-notice{background:#eaf0fa;color:#34425b;border-color:#d4deee}
+.app-shell[data-appearance="light"] .student-bottom-nav{background:rgba(255,255,255,.94);border-color:#d5dce8;box-shadow:0 10px 30px rgba(23,32,51,.12)}
+.app-shell[data-appearance="light"] .nav-item{color:#58647a}
+.app-shell[data-appearance="light"] .nav-item.active{background:#e5ebf7;color:#172033}
+.app-shell[data-appearance="light"] .action-icon{background:#fff;color:#172033;border-color:#d5dce8}
+.app-shell[data-appearance="light"] .login-card h1,.app-shell[data-appearance="light"] .login-card label{color:#172033}
