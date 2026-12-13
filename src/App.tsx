@@ -6,6 +6,7 @@ import {
   updateStudentPassword,
 } from "./lib/studentAuth";
 import { supabase } from "./lib/supabase";
+import { Capacitor } from "@capacitor/core";
 
 type Language = "EN" | "MR" | "HI";
 type Preferences = { appearance_preference: "light" | "dark" | "system"; profile_visibility: "public" | "students" | "private"; notification_preferences: { notices: boolean; study: boolean; stay: boolean; email: boolean }; bio: string };
@@ -341,7 +342,7 @@ export default function App() {
   }
 
   return (
-    <main className="app-shell">
+    <main className={Capacitor.isNativePlatform() ? "app-shell native-app-shell" : "app-shell web-shell"}>
       <header className="topbar">
         <button className="brand" onClick={() => { setScreen("home"); setNotice(""); }} aria-label="BOYSTRIBE home">
           <span className="brand-mark">B</span><span>BOYSTRIBE</span>
