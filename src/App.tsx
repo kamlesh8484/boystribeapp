@@ -64,7 +64,48 @@ export default function App() {
     const result = await signInWithStudentId(studentId, password);
     setNotice(result.message);
   }
+async function handleForgotPassword(event: FormEvent<HTMLFormElement>) {
+  event.preventDefault();
 
+  if (!resetEmail.trim()) {
+    setNotice("Please enter your email address.");
+    return;
+  }
+
+  setNotice("Sending password reset email...");
+
+  const result = await sendPasswordResetEmail(resetEmail);
+  setNotice(result.message);
+
+  if (result.ok) {
+    setScreen("login");
+  }
+}
+
+async function handleResetPassword(event: FormEvent<HTMLFormElement>) {
+  event.preventDefault();
+
+  if (newPassword.length < 6) {
+    setNotice("Password must be at least 6 characters.");
+    return;
+  }
+
+  if (newPassword !== confirmPassword) {
+    setNotice("Passwords do not match.");
+    return;
+  }
+
+  setNotice("Updating password...");
+
+  const result = await updateStudentPassword(newPassword);
+  setNotice(result.message);
+
+  if (result.ok) {
+    setNewPassword("");
+    setConfirmPassword("");
+    setScreen("login");
+  }
+}
   return (
     <main className="app-shell">
       <header className="topbar">
