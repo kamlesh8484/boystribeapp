@@ -150,7 +150,7 @@ export default function App() {
     });
     return () => { active = false; };
   }, [screen, accountRole]);
-\n  async function handleLogin(event: FormEvent<HTMLFormElement>) {
+  async function handleLogin(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!studentId.trim() || !password) {
       setNotice(t.required);
@@ -242,7 +242,7 @@ export default function App() {
     setSelfNewPassword(""); setSelfConfirmPassword("");
     setNotice("Your password was changed successfully.");
   }
-\n  async function handleForgotPassword(event: FormEvent<HTMLFormElement>) {
+  async function handleForgotPassword(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!resetEmail.trim()) {
       setNotice("Please enter your email address.");
@@ -320,7 +320,7 @@ export default function App() {
             </form>
           </div>
         </div>}
-\n        {accountRole === "master_admin" && <div className="login-card" style={{ marginTop: 24, width: "min(100%, 900px)" }}>
+        {accountRole === "master_admin" && <div className="login-card" style={{ marginTop: 24, width: "min(100%, 900px)" }}>
           <div className="eyebrow">ADMIN TOOLS</div>
           <h2 style={{ marginTop: 8 }}>Student Management</h2>
           <p className="login-intro">Review student accounts and their assigned Login IDs.</p>
