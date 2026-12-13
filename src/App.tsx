@@ -343,27 +343,12 @@ export default function App() {
         </div>}
 
         {accountRole === "student" && <div className="student-workspace">
-          <div className="eyebrow">MY ACCOUNT</div>
-          <h2 style={{ marginTop: 8 }}>My Profile</h2>
-          {profileLoading ? <p className="login-notice">Loading your profile...</p> : studentProfile ? <div className="account-identity-card"><div className="account-avatar"><UserRound size={28}/></div><div className="account-identity-main"><strong>{studentProfile.full_name || "Student"}</strong><span>Student account</span></div><div className="account-id-chip"><small>LOGIN ID</small><strong>{studentProfile.student_id}</strong></div></div> : null}
-          {profileLoading ? null : studentProfile ? <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 14, margin: "18px 0" }}>
-            <div><label>Full name</label><p style={{ marginTop: 6 }}>{studentProfile.full_name || "—"}</p></div>
-            <div><label>Login ID</label><p style={{ marginTop: 6 }}>{studentProfile.student_id}</p></div>
-            <div><label>Email</label><p style={{ marginTop: 6 }}>{studentProfile.email || "—"}</p></div>
-            <div><label>Preferred language</label><p style={{ marginTop: 6 }}>{studentProfile.preferred_language.toUpperCase()}</p></div>
-            <div><label>Account role</label><p style={{ marginTop: 6 }}>Student</p></div>
-            <div><label>Joined</label><p style={{ marginTop: 6 }}>{new Date(studentProfile.created_at).toLocaleDateString()}</p></div>
-          </div> : <p className="login-notice">Profile details are not available right now.</p>}
-          <div style={{ borderTop: "1px solid var(--border, #ddd)", paddingTop: 18, marginTop: 8 }}>
-            <h3>Change my password</h3>
-            <p className="login-intro">Choose a new password with at least 8 characters.</p>
-            <form onSubmit={handleSelfPasswordChange} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 12 }}>
-              <div><label htmlFor="self-new-password">New password</label><input id="self-new-password" type="password" autoComplete="new-password" required minLength={8} maxLength={128} value={selfNewPassword} onChange={(event) => setSelfNewPassword(event.target.value)} /></div>
-              <div><label htmlFor="self-confirm-password">Confirm new password</label><input id="self-confirm-password" type="password" autoComplete="new-password" required minLength={8} maxLength={128} value={selfConfirmPassword} onChange={(event) => setSelfConfirmPassword(event.target.value)} /></div>
-              <div style={{ display: "flex", alignItems: "end" }}><button className="primary login-submit" type="submit" disabled={selfPasswordLoading}>{selfPasswordLoading ? "Updating..." : "Change password"}<ArrowRight size={18} /></button></div>
-            </form>
-          </div>
-        {activeDashTab === "account" ? <div className="student-home-panel" style={{ textAlign: "left" }}>
+          <aside className="student-web-sidebar" aria-label="Web student navigation"><div className="sidebar-caption">STUDENT SPACE</div>
+            {(["home","notices","study","stay","account","settings"] as const).map((tab) => <button key={tab} className={activeDashTab === tab ? "sidebar-nav-item active" : "sidebar-nav-item"} onClick={() => setActiveDashTab(tab)}>{tab === "home" ? <Home/> : tab === "notices" ? <Bell/> : tab === "study" ? <BookOpen/> : tab === "stay" ? <Search/> : tab === "account" ? <UserRound/> : <SlidersHorizontal/>}<span>{tab === "home" ? "Home" : tab === "notices" ? "Notices" : tab === "study" ? "Study Materials" : tab === "stay" ? "Stay & Hostel" : tab === "account" ? "Account" : "Settings"}</span></button>)}
+            <div className="sidebar-footnote"><ShieldCheck size={15}/> Secure student access</div>
+          </aside>
+          <div className="student-main-content">
+          {activeDashTab === "account" ? <div className="student-home-panel" style={{ textAlign: "left" }}>
           <div className="eyebrow">MY ACCOUNT</div><h2 style={{ marginTop: 8 }}>My Profile</h2>
           {profileLoading ? <p className="login-notice">Loading your profile...</p> : studentProfile ? <div className="account-identity-card"><div className="account-avatar"><UserRound size={28}/></div><div className="account-identity-main"><strong>{studentProfile.full_name || "Student"}</strong><span>Student account</span></div><div className="account-id-chip"><small>LOGIN ID</small><strong>{studentProfile.student_id}</strong></div></div> : null}
           {profileLoading ? null : studentProfile ? <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 14, margin: "18px 0" }}>
@@ -375,12 +360,6 @@ export default function App() {
             </form>
           </div>
         </div> : activeDashTab === "home" ? <div className="student-home-panel">
-          <aside className="student-web-sidebar" aria-label="Web student navigation"><div className="sidebar-caption">STUDENT SPACE</div>
-            {(["home","notices","study","stay","account","settings"] as const).map((tab) => <button key={tab} className={activeDashTab === tab ? "sidebar-nav-item active" : "sidebar-nav-item"} onClick={() => setActiveDashTab(tab)}>{tab === "home" ? <Home/> : tab === "notices" ? <Bell/> : tab === "study" ? <BookOpen/> : tab === "stay" ? <Search/> : tab === "account" ? <UserRound/> : <SlidersHorizontal/>}<span>{tab === "home" ? "Home" : tab === "notices" ? "Notices" : tab === "study" ? "Study Materials" : tab === "stay" ? "Stay & Hostel" : tab === "account" ? "Account" : "Settings"}</span></button>)}
-            <div className="sidebar-footnote"><ShieldCheck size={15}/> Secure student access</div>
-          </aside>
-          <div className="student-main-content">
-          {activeDashTab === "home" ? <div className="student-home-panel">
             <div className="student-home-heading"><div><div className="eyebrow">BOYSTRIBE STUDENT SPACE</div><h2>Your Student Dashboard</h2><p className="login-intro">Welcome{accountName ? ", " + accountName : ""}. Your student space is ready.</p></div><div className="student-welcome-mark"><GraduationCap size={30}/></div></div>
             <div className="module-status"><ShieldCheck size={17}/> Your account is securely connected.</div>
             <div className="student-home-grid">
