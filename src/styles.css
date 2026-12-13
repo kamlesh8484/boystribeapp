@@ -111,3 +111,14 @@ table td{color:rgba(232,230,221,.86)}
 .tile-link{margin-top:auto;font-size:10px;font-weight:800;color:#B6B3A4}
 @media(min-width:761px){.student-bottom-nav{display:none}.student-workspace{margin-bottom:28px}.login-section:has(.student-workspace){align-items:stretch}.login-section:has(.student-workspace)>.login-card{margin:0 auto}}
 @media(max-width:760px){.student-workspace{display:block;margin-top:18px}.student-web-sidebar{display:none}.student-home-panel{padding:20px 16px;border-radius:21px}.student-home-grid{grid-template-columns:1fr;gap:10px}.student-home-tile{min-height:145px;padding:16px}.student-home-heading h2{font-size:23px}.student-welcome-mark{width:48px;height:48px;border-radius:15px}.student-main-content{padding-bottom:90px}}
+
+/* Student identity belongs in Account profile, not as a dashboard welcome banner */
+.account-identity-card{display:flex;align-items:center;gap:14px;margin:18px 0;padding:16px;border:1px solid rgba(232,230,221,.14);border-radius:18px;background:linear-gradient(145deg,rgba(21,41,71,.62),rgba(9,22,42,.55))}
+.account-avatar{display:grid;place-items:center;width:52px;height:52px;flex-shrink:0;border-radius:16px;background:rgba(37,64,105,.42);border:1px solid rgba(232,230,221,.12);color:#B6B3A4}
+.account-identity-main{display:flex;flex-direction:column;gap:5px;min-width:0}
+.account-identity-main strong{font-size:15px;color:#E8E6DD;overflow-wrap:anywhere}
+.account-identity-main span{font-size:11px;color:rgba(182,179,164,.68)}
+.account-id-chip{margin-left:auto;display:flex;flex-direction:column;gap:5px;padding:10px 12px;border-radius:12px;background:rgba(9,22,42,.45);border:1px solid rgba(232,230,221,.1);text-align:right}
+.account-id-chip small{font-size:9px;font-weight:800;letter-spacing:.12em;color:#B6B3A4}
+.account-id-chip strong{font-size:12px;color:#E8E6DD;overflow-wrap:anywhere}
+@media(max-width:480px){.account-identity-card{gap:10px;padding:12px}.account-avatar{width:44px;height:44px;border-radius:14px}.account-identity-main strong{font-size:13px}.account-id-chip{padding:8px 9px}.account-id-chip strong{font-size:11px}}
