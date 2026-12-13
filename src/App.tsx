@@ -60,6 +60,12 @@ export default function App() {
   const [adminStudents, setAdminStudents] = useState<Array<{id:string; student_id:string; full_name:string|null; role:string; preferred_language:string; created_at:string}>>([]);
   const [studentsLoading, setStudentsLoading] = useState(false);
   const [studentsError, setStudentsError] = useState("");
+  const [newStudentName, setNewStudentName] = useState("");
+  const [newStudentId, setNewStudentId] = useState("");
+  const [newStudentEmail, setNewStudentEmail] = useState("");
+  const [newStudentPassword, setNewStudentPassword] = useState("");
+  const [newStudentLanguage, setNewStudentLanguage] = useState("en");
+  const [creatingStudent, setCreatingStudent] = useState(false);
   const t = copy[language];
 
   useEffect(() => {
@@ -134,6 +140,30 @@ export default function App() {
     setScreen('dashboard');
   }
 
+  async function handleCreateStudent(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!supabase) { setStudentsError("Authentication configuration is missing."); return; }
+    setCreatingStudent(true);
+    setStudentsError("");
+    const { data, error } = await supabase.functions.invoke("student-auth", {
+      body: { action: "create_student", full_name: newStudentName, student_id: newStudentId, email: newStudentEmail, password: newStudentPassword, preferred_language: newStudentLanguage },
+    });
+    if (error || !data?.ok) {
+      setStudentsError(data?.message ?? "Could not create student account. Please try again.");
+      setCreatingStudent(false);
+      return;
+    }
+    setNewStudentName("");
+    setNewStudentId("");
+    setNewStudentEmail("");
+    setNewStudentPassword("");
+    const { data: updated, error: loadError } = await supabase.from("student_profiles").select("id, student_id, full_name, role, preferred_language, created_at").order("created_at", { ascending: false });
+    if (loadError) setStudentsError("Student created, but refreshing the list failed.");
+    else setAdminStudents(updated ?? []);
+    setNotice("Student account created successfully.");
+    setCreatingStudent(false);
+  }
+
   async function handleForgotPassword(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!resetEmail.trim()) {
@@ -194,6 +224,16 @@ export default function App() {
           <div className="eyebrow">ADMIN TOOLS</div>
           <h2 style={{ marginTop: 8 }}>Student Management</h2>
           <p className="login-intro">Review student accounts and their assigned Login IDs.</p>
+          <form onSubmit={handleCreateStudent} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 12, margin: "20px 0", textAlign: "left" }}>
+            <div><label htmlFor="new-student-name">Student full name</label><input id="new-student-name" required maxLength={120} value={newStudentName} onChange={(event) => setNewStudentName(event.target.value)} placeholder="Full name" /></div>
+            <div><label htmlFor="new-student-id">Student Login ID</label><input id="new-student-id" required maxLength={80} value={newStudentId} onChange={(event) => setNewStudentId(event.target.value)} placeholder="Unique Login ID" /></div>
+            <div><label htmlFor="new-student-email">Student email</label><input id="new-student-email" type="email" required value={newStudentEmail} onChange={(event) => setNewStudentEmail(event.target.value)} placeholder="student@example.com" /></div>
+            <div><label htmlFor="new-student-password">Initial password (8+ chars)</label><input id="new-student-password" type="password" required minLength={8} maxLength={128} autoComplete="new-password" value={newStudentPassword} onChange={(event) => setNewStudentPassword(event.target.value)} placeholder="Set initial password" /></div>
+            <div><label htmlFor="new-student-language">Preferred language</label><select id="new-student-language" value={newStudentLanguage} onChange={(event) => setNewStudentLanguage(event.target.value)}><option value="en">English</option><option value="mr">Marathi</option><option value="hi">Hindi</option></select></div>
+            <div style={{ display: "flex", alignItems: "end" }}><button className="primary login-submit" type="submit" disabled={creatingStudent}>{creatingStudent ? "Creating account..." : "Add Student"}<ArrowRight size={18} /></button></div>
+          </form>
+          {studentsError && <p className="login-notice" role="alert">{studentsError}</p>}
+          {notice && <p className="login-notice" role="status">{notice}</p>}
           {studentsLoading ? <p className="login-notice">Loading student records...</p> : studentsError ? <p className="login-notice" role="alert">{studentsError}</p> : adminStudents.length === 0 ? <p className="login-notice">No student profiles found yet.</p> : <div style={{ overflowX: "auto" }}>
             <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left" }}>
               <thead><tr>{["Full name", "Login ID", "Role", "Language", "Created"].map((heading) => <th key={heading} style={{ padding: "12px 8px", borderBottom: "1px solid var(--border, #ddd)" }}>{heading}</th>)}</tr></thead>
