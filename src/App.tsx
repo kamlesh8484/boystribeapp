@@ -404,9 +404,9 @@ export default function App() {
       {screen === "dashboard" ? (
         <section className={`login-section ${accountRole === "student" ? "student-app student-tab-" + studentTab : "admin-app"}`}><div className="login-card dashboard-account-card">
           <div className="login-mark">{accountRole === "master_admin" ? <ShieldCheck size={34} /> : <GraduationCap size={34} />}</div>
-          <div className="eyebrow">{accountRole === "master_admin" ? "BOYSTRIBE ADMIN PORTAL" : "BOYSTRIBE STUDENT PORTAL"}</div>
+          <div className="dashboard-account-copy"><div className="eyebrow">{accountRole === "master_admin" ? "BOYSTRIBE ADMIN PORTAL" : "BOYSTRIBE STUDENT PORTAL"}</div>
           <h1>{accountRole === "master_admin" ? "Admin Dashboard" : "Student Dashboard"}</h1>
-          <p className="login-intro">Welcome{accountName ? ", " + accountName : ""}. You are signed in to your {accountRole === "master_admin" ? "administrator" : "student"} account.</p>
+          <p className="login-intro">Welcome{accountName ? ", " + accountName : ""}. You are signed in to your {accountRole === "master_admin" ? "administrator" : "student"} account.</p></div>
           <div className="login-safety"><ShieldCheck size={16} /> Access is controlled by the role assigned securely in Supabase.</div>
           <button className="primary login-submit" type="button" onClick={async () => { if (supabase) await supabase.auth.signOut(); setAccountRole(null); setAccountName(""); setStudentId(""); setPassword(""); setScreen("home"); setNotice(""); }}>Sign out<ArrowRight size={18} /></button>
         </div>
