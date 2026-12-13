@@ -145,7 +145,23 @@ Deno.serve(async (req: Request) => {
     return jsonResponse({ ok: true, message: "Student account created successfully." });
   }
 
-  if (action === "approve_account_deletion" || action === "reject_account_deletion") {\n    const requestId = body.request_id;\n    if (!validUuid(requestId)) return jsonResponse({ ok: false, message: "Invalid deletion request." }, 400);\n    const { data: request, error: requestError } = await adminClient.from("account_deletion_requests").select("id,user_id,status").eq("id",requestId).maybeSingle();\n    if (requestError || !request || request.status !== "pending") return jsonResponse({ ok: false, message: "This request is no longer pending or was not found." }, 404);\n    const { data: targetProfile, error: targetProfileError } = await adminClient.from("student_profiles").select("role").eq("id",request.user_id).maybeSingle();\n    if (targetProfileError || !targetProfile || targetProfile.role !== "student") return jsonResponse({ ok: false, message: "The requested account is not an eligible student account." }, 400);\n    const nextStatus = action === "approve_account_deletion" ? "approved" : "rejected";\n    const { error: reviewError } = await adminClient.from("account_deletion_requests").update({ status: nextStatus, reviewed_at: new Date().toISOString(), reviewed_by: caller.id }).eq("id",requestId).eq("status","pending");\n    if (reviewError) return jsonResponse({ ok: false, message: "Could not update request review status." }, 500);\n    if (action === "reject_account_deletion") return jsonResponse({ ok: true, message: "Deletion request rejected. Student account remains active." });\n    const { error: deleteError } = await adminClient.auth.admin.deleteUser(request.user_id);\n    if (deleteError) { await adminClient.from("account_deletion_requests").update({ status:"pending", reviewed_at:null, reviewed_by:null }).eq("id",requestId); return jsonResponse({ ok:false, message:"Could not delete the account. Request returned to pending for retry." },500); }\n    return jsonResponse({ ok:true, message:"Admin approved. Student account has been deleted immediately." });\n  }\n\n  const targetId = body.target_id;
+  if (action === "approve_account_deletion" || action === "reject_account_deletion") {
+    const requestId = body.request_id;
+    if (!validUuid(requestId)) return jsonResponse({ ok: false, message: "Invalid deletion request." }, 400);
+    const { data: request, error: requestError } = await adminClient.from("account_deletion_requests").select("id,user_id,status").eq("id",requestId).maybeSingle();
+    if (requestError || !request || request.status !== "pending") return jsonResponse({ ok: false, message: "This request is no longer pending or was not found." }, 404);
+    const { data: targetProfile, error: targetProfileError } = await adminClient.from("student_profiles").select("role").eq("id",request.user_id).maybeSingle();
+    if (targetProfileError || !targetProfile || targetProfile.role !== "student") return jsonResponse({ ok: false, message: "The requested account is not an eligible student account." }, 400);
+    const nextStatus = action === "approve_account_deletion" ? "approved" : "rejected";
+    const { error: reviewError } = await adminClient.from("account_deletion_requests").update({ status: nextStatus, reviewed_at: new Date().toISOString(), reviewed_by: caller.id }).eq("id",requestId).eq("status","pending");
+    if (reviewError) return jsonResponse({ ok: false, message: "Could not update request review status." }, 500);
+    if (action === "reject_account_deletion") return jsonResponse({ ok: true, message: "Deletion request rejected. Student account remains active." });
+    const { error: deleteError } = await adminClient.auth.admin.deleteUser(request.user_id);
+    if (deleteError) { await adminClient.from("account_deletion_requests").update({ status:"pending", reviewed_at:null, reviewed_by:null }).eq("id",requestId); return jsonResponse({ ok:false, message:"Could not delete the account. Request returned to pending for retry." },500); }
+    return jsonResponse({ ok:true, message:"Admin approved. Student account has been deleted immediately." });
+  }
+
+  const targetId = body.target_id;
   if (!validUuid(targetId)) return jsonResponse({ ok: false, message: "Invalid student account." }, 400);
   const { data: target, error: targetError } = await adminClient
     .from("student_profiles")
