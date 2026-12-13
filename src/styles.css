@@ -270,3 +270,21 @@ table td{color:rgba(232,230,221,.86)}
  .native-app-shell .student-bottom-nav{left:7px;right:7px;bottom:calc(6px + env(safe-area-inset-bottom))}
  .native-app-shell .nav-item span{font-size:8px}
 }
+
+
+/* Refined Change Password fields */
+.settings-password-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:end;margin-top:18px}
+.settings-password-form .password-field{min-width:0;display:flex;flex-direction:column;gap:8px}
+.settings-password-form .password-field label{margin:0;color:#E8E6DD;font-size:12px;font-weight:700;letter-spacing:.025em}
+.settings-password-form .password-field input{width:100%;min-width:0;box-sizing:border-box;padding:14px 15px;border:1px solid rgba(155,174,203,.28);border-radius:12px;background:rgba(5,15,30,.72);color:#E8E6DD;font:inherit;font-size:14px;line-height:1.4;transition:border-color .18s ease,box-shadow .18s ease,background .18s ease}
+.settings-password-form .password-field input::placeholder{color:rgba(232,230,221,.42)}
+.settings-password-form .password-field input:hover{border-color:rgba(155,174,203,.48)}
+.settings-password-form .password-field input:focus{outline:none;border-color:#8da7d0;background:rgba(5,15,30,.9);box-shadow:0 0 0 3px rgba(105,139,194,.18)}
+.settings-password-form .password-submit-wrap{grid-column:1/-1;display:flex;justify-content:flex-start;margin-top:2px}
+.settings-password-form .password-submit{min-width:190px;width:auto;margin:0}
+.settings-password-block{padding:20px}
+.settings-password-block h3{font-size:18px;letter-spacing:-.01em}
+@media(max-width:560px){.settings-password-form{grid-template-columns:1fr;gap:13px}.settings-password-form .password-submit-wrap{grid-column:auto}.settings-password-form .password-submit{width:100%;justify-content:center}.settings-password-block{padding:15px}}
+.app-shell[data-appearance="light"] .settings-password-form .password-field label,.app-shell[data-appearance="system"] .settings-password-form .password-field label{color:#172033}
+.app-shell[data-appearance="light"] .settings-password-form .password-field input,.app-shell[data-appearance="system"] .settings-password-form .password-field input{background:#fff;color:#172033;border-color:#cbd3e1}
+.app-shell[data-appearance="light"] .settings-password-form .password-field input:focus,.app-shell[data-appearance="system"] .settings-password-form .password-field input:focus{border-color:#6c86b4;box-shadow:0 0 0 3px rgba(108,134,180,.16)}
