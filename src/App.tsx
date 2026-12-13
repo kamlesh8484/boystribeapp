@@ -89,14 +89,14 @@ export default function App() {
       const accessToken = params.get("access_token");
       const refreshToken = params.get("refresh_token");
 
-      if (!accessToken || !refreshToken || !supabase) {
+      const client = supabase;
+      if (!accessToken || !refreshToken || !client) {
         setScreen("reset");
         setNotice("The recovery link is invalid or expired. Please request a new password reset email.");
         return;
       }
 
-      if (!supabase) return;
-      const { error } = await supabase.auth.setSession({
+      const { error } = await client.auth.setSession({
         access_token: accessToken,
         refresh_token: refreshToken,
       });
