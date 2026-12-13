@@ -133,11 +133,11 @@ export default function App() {
 
     let active = true;
     async function restoreSignedInScreen() {
-      const { data: sessionData, error: sessionError } = await client.auth.getSession();
+      const { data: sessionData, error: sessionError } = await client!.auth.getSession();
       if (sessionError || !sessionData.session) return;
-      const { data: authData, error: authError } = await client.auth.getUser();
+      const { data: authData, error: authError } = await client!.auth.getUser();
       if (!active || authError || !authData.user) return;
-      const { data: profile, error: profileError } = await client
+      const { data: profile, error: profileError } = await client!
         .from("student_profiles")
         .select("role, full_name, preferred_language")
         .eq("id", authData.user.id)
