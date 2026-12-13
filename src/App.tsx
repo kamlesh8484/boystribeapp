@@ -303,6 +303,20 @@ export default function App() {
         </div>
 
         {accountRole === "student" && <div className="login-card" style={{ marginTop: 24, width: "min(100%, 900px)", textAlign: "left" }}>
+          <div className="eyebrow">STUDENT HOME</div>
+          <h2 style={{ marginTop: 8 }}>Welcome, {accountName || "Student"}!</h2>
+          <p className="login-intro">Welcome to your BOYSTRIBE student dashboard. Your learning space starts here.</p>
+          {profileLoading ? <p className="login-notice">Loading your account details...</p> : studentProfile ? <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 14, margin: "18px 0" }}>
+            <div><label>Student Login ID</label><p style={{ marginTop: 6 }}>{studentProfile.student_id}</p></div>
+            <div><label>Account name</label><p style={{ marginTop: 6 }}>{studentProfile.full_name || "Student"}</p></div>
+          </div> : <p className="login-notice">Your account details are loading or unavailable.</p>}
+          <div style={{ borderTop: "1px solid var(--border, #ddd)", paddingTop: 18, marginTop: 8 }}>
+            <div className="eyebrow">NOTICES</div>
+            <h3 style={{ marginTop: 8 }}>Today's Notices</h3>
+            <p className="login-intro">No notices yet. New announcements from your admin will appear here.</p>
+          </div>
+        </div>}
+        {accountRole === "student" && <div className="login-card" style={{ marginTop: 24, width: "min(100%, 900px)", textAlign: "left" }}>
           <div className="eyebrow">MY ACCOUNT</div>
           <h2 style={{ marginTop: 8 }}>My Profile</h2>
           {profileLoading ? <p className="login-notice">Loading your profile...</p> : studentProfile ? <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 14, margin: "18px 0" }}>
