@@ -129,3 +129,7 @@
 .topbar .brand>span:last-child{background:linear-gradient(90deg,#ffffff 0%,#e4e1ff 55%,#bcb0ff 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 .topbar .brand .brand-mark{width:36px;height:36px;flex:0 0 36px;border-radius:11px;background:linear-gradient(145deg,#a995ff 0%,#7765f0 55%,#5c50c9 100%);color:#fff;-webkit-text-fill-color:#fff;font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700;letter-spacing:0;border:1px solid rgba(255,255,255,.22);box-shadow:0 4px 16px rgba(111,91,225,.3),inset 0 1px 0 rgba(255,255,255,.24)}
 @media(max-width:380px){.topbar .brand{font-size:13px;gap:8px}.topbar .brand .brand-mark{width:32px;height:32px;flex-basis:32px;font-size:20px}}
+
+/* Remove the box look from the BOYSTRIBE logo mark */
+.topbar .brand .brand-mark{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;color:#a99aff!important;-webkit-text-fill-color:#a99aff!important;width:28px!important;height:36px!important;flex:0 0 28px!important;font-size:27px!important;font-weight:700!important}
+@media(max-width:380px){.topbar .brand .brand-mark{width:24px!important;height:32px!important;flex-basis:24px!important;font-size:23px!important}}
