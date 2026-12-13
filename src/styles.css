@@ -133,3 +133,26 @@
 /* Remove the box look from the BOYSTRIBE logo mark */
 .topbar .brand .brand-mark{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;color:#a99aff!important;-webkit-text-fill-color:#a99aff!important;width:28px!important;height:36px!important;flex:0 0 28px!important;font-size:27px!important;font-weight:700!important}
 @media(max-width:380px){.topbar .brand .brand-mark{width:24px!important;height:32px!important;flex-basis:24px!important;font-size:23px!important}}
+
+
+/* Instagram-inspired clean sign-in UI; remove platform branding marks */
+.topbar .brand, footer{display:none!important}
+.login-section{background:#fafafa!important;min-height:100dvh;padding:28px 14px 36px!important;justify-content:center}
+.login-section:before{display:none!important}
+.login-section>.back-link{color:#737373!important;width:min(100%,350px)!important;margin:0 auto 12px!important}
+.login-card{width:min(100%,350px)!important;padding:34px 30px 24px!important;margin:0 auto!important;border:1px solid #dbdbdb!important;border-radius:2px!important;background:#fff!important;box-shadow:none!important;backdrop-filter:none!important;color:#262626!important}
+.login-card:before{display:none!important}
+.login-card .login-mark,.login-card .eyebrow{display:none!important}
+.login-card h1{font-family:Manrope,Arial,sans-serif!important;font-size:24px!important;font-weight:700!important;letter-spacing:-.02em!important;text-align:center!important;color:#262626!important;margin:0 0 8px!important}
+.login-intro{color:#737373!important;font-size:13px!important;line-height:1.5!important;text-align:center!important;margin:0 0 22px!important}
+.login-card label{color:#262626!important;font-size:11px!important;font-weight:600!important;letter-spacing:0!important;margin-top:9px!important}
+.login-card input{background:#fafafa!important;border:1px solid #dbdbdb!important;border-radius:3px!important;color:#262626!important;padding:12px!important;font-size:13px!important;box-shadow:none!important}
+.login-card input:focus{border-color:#a8a8a8!important;background:#fff!important;box-shadow:none!important}
+.login-card input::placeholder{color:#8e8e8e!important}
+.login-submit{background:#0095f6!important;border:0!important;border-radius:8px!important;box-shadow:none!important;padding:10px 14px!important;margin-top:16px!important;font-weight:700!important;font-size:13px!important}
+.login-submit:hover{background:#1877f2!important;filter:none!important;transform:none!important}
+.login-card>.back-link{color:#00376b!important;font-size:12px!important;margin-top:15px!important}
+.login-notice{background:#fefefe!important;border:0!important;color:#c13515!important;text-align:center!important;font-size:12px!important}
+.login-safety{border-top:1px solid #efefef!important;color:#737373!important;font-size:10px!important;margin-top:18px!important;padding-top:14px!important}
+.login-safety svg{color:#737373!important}
+@media(max-width:480px){.login-section{padding:18px 12px!important}.login-card{padding:28px 22px 22px!important}}
