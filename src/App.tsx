@@ -1,6 +1,10 @@
 import { FormEvent, useState } from "react";
 import { ArrowLeft, ArrowRight, BookOpen, GraduationCap, Languages, ShieldCheck, Users } from "lucide-react";
-import { signInWithStudentId } from "./lib/studentAuth";
+import {
+  signInWithStudentId,
+  sendPasswordResetEmail,
+  updateStudentPassword,
+} from "./lib/studentAuth";
 
 type Language = "EN" | "MR" | "HI";
 type Screen = "home" | "login";
