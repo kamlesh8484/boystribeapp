@@ -47,6 +47,19 @@ jobs:
           if [ -z "$VITE_SUPABASE_URL" ]; then echo "Missing VITE_SUPABASE_URL repository secret"; exit 1; fi
           if [ -z "$VITE_SUPABASE_ANON_KEY" ]; then echo "Missing VITE_SUPABASE_ANON_KEY repository secret"; exit 1; fi
           npm run build
+          # Verify Vite produced deployable JavaScript assets, not the raw TSX entry.
+          if grep -q 'src="/src/main.tsx"' dist/index.html; then
+            echo "Build output still points to the raw TSX entry; refusing to deploy a blank site."
+            exit 1
+          fi
+          if ! grep -q '/boystribeapp/assets/.*\.js' dist/index.html; then
+            echo "Build output is missing the expected GitHub Pages JavaScript asset path."
+            exit 1
+          fi
+          if ! find dist/assets -maxdepth 1 -name '*.js' -print -quit | grep -q .; then
+            echo "Build output contains no JavaScript bundle in dist/assets."
+            exit 1
+          fi
 
       - name: Setup GitHub Pages
         uses: actions/configure-pages@v5
