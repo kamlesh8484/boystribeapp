@@ -491,8 +491,8 @@ export default function App() {
             <div><label htmlFor="new-student-email">Student email</label><input id="new-student-email" type="email" required value={newStudentEmail} onChange={(event) => setNewStudentEmail(event.target.value)} placeholder="student@example.com" /></div>
             <div><label htmlFor="new-student-password">Initial password (8+ chars)</label><input id="new-student-password" type="password" required minLength={8} maxLength={128} autoComplete="new-password" value={newStudentPassword} onChange={(event) => setNewStudentPassword(event.target.value)} placeholder="Set initial password" /></div>
             <div><label htmlFor="new-student-language">Preferred language</label><select id="new-student-language" value={newStudentLanguage} onChange={(event) => setNewStudentLanguage(event.target.value)}><option value="en">English</option><option value="mr">Marathi</option><option value="hi">Hindi</option></select></div>
-            <div style={{ display: "flex", alignItems: "end" }}><button className="primary login-submit" type="submit" disabled={creatingStudent}>{creatingStudent ? "Creating account..." : "Add Student"}<ArrowRight size={18} /></button></div>
-          </form>
+            <div className="student-create-submit"><button className="primary login-submit" type="submit" disabled={creatingStudent}>{creatingStudent ? "Creating account..." : "Add Student"}<ArrowRight size={18} /></button></div>
+          </form></section>
           {studentsError && <p className="login-notice" role="alert">{studentsError}</p>}
           {notice && <p className="login-notice" role="status">{notice}</p>}
  
