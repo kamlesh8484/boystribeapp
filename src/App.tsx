@@ -606,8 +606,19 @@ export default function App() {
         <>
           <section className="hero">
             <div className="hero-copy">
-              <h1>YOUR PEOPLE.<br /><span>YOUR FUTURE.</span></h1>
-              <h2>{t.tagline}</h2>
+              <div className="bt-app-intro">
+                <div className="bt-app-icon"><GraduationCap size={34} /></div>
+                <span className="bt-app-kicker">STUDENT COMMUNITY PLATFORM</span>
+                <h1>BOYSTRIBE</h1>
+                <h2>Learn. Connect. Grow.</h2>
+                <p className="bt-app-description">One student space for learning, campus updates, finding a stay, and growing together.</p>
+                <div className="bt-app-features">
+                  <div className="bt-float-card bt-float-one"><Bell size={19}/><span><strong>Notices & Updates</strong><small>Important student announcements</small></span></div>
+                  <div className="bt-float-card bt-float-two"><BookOpen size={19}/><span><strong>Study Hub</strong><small>Learning resources in one place</small></span></div>
+                  <div className="bt-float-card bt-float-three"><BedDouble size={19}/><span><strong>Room & PG Finder</strong><small>Explore student accommodation</small></span></div>
+                  <div className="bt-float-card bt-float-four"><Users size={19}/><span><strong>Student Space</strong><small>Connect with your community</small></span></div>
+                </div>
+              </div>
               <div className="hero-actions">
                 <button className="primary" onClick={() => { setScreen("login"); setNotice(""); }}>{t.login}<ArrowRight size={18} /></button>
                 <button className="secondary" onClick={() => document.getElementById("features")?.scrollIntoView({ behavior: "smooth" })}>{t.explore}</button>
