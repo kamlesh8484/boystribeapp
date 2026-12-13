@@ -7,7 +7,8 @@ import {
 } from "./lib/studentAuth";
 import { supabase } from "./lib/supabase";
 
-type Language = "EN" | "MR" | "HI";\ntype Preferences = { appearance_preference: "light" | "dark" | "system"; profile_visibility: "public" | "students" | "private"; notification_preferences: { notices: boolean; study: boolean; stay: boolean; email: boolean }; bio: string };
+type Language = "EN" | "MR" | "HI";
+type Preferences = { appearance_preference: "light" | "dark" | "system"; profile_visibility: "public" | "students" | "private"; notification_preferences: { notices: boolean; study: boolean; stay: boolean; email: boolean }; bio: string };
 type Screen = "home" | "login" | "forgot" | "reset" | "dashboard";
 
 const copy = {
@@ -78,7 +79,12 @@ export default function App() {
   const [profileLoading, setProfileLoading] = useState(false);
   const [selfNewPassword, setSelfNewPassword] = useState("");
   const [selfConfirmPassword, setSelfConfirmPassword] = useState("");
-  const [selfPasswordLoading, setSelfPasswordLoading] = useState(false);\n  const [preferences, setPreferences] = useState<Preferences>({ appearance_preference: "system", profile_visibility: "students", notification_preferences: { notices: true, study: true, stay: true, email: false }, bio: "" });\n  const [settingsSaving, setSettingsSaving] = useState(false);\n  const [deletionReason, setDeletionReason] = useState("");\n  const [deletionRequestStatus, setDeletionRequestStatus] = useState("");\n  const [deletionRequestLoading, setDeletionRequestLoading] = useState(false);
+  const [selfPasswordLoading, setSelfPasswordLoading] = useState(false);
+  const [preferences, setPreferences] = useState<Preferences>({ appearance_preference: "system", profile_visibility: "students", notification_preferences: { notices: true, study: true, stay: true, email: false }, bio: "" });
+  const [settingsSaving, setSettingsSaving] = useState(false);
+  const [deletionReason, setDeletionReason] = useState("");
+  const [deletionRequestStatus, setDeletionRequestStatus] = useState("");
+  const [deletionRequestLoading, setDeletionRequestLoading] = useState(false);
   const t = copy[language];
 
   useEffect(() => {
