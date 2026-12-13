@@ -425,7 +425,7 @@ export default function App() {
             </table>
           </div>}
           <button className="secondary" type="button" style={{ marginTop: 16 }} onClick={() => { setStudentsLoading(true); setStudentsError(""); supabase?.from("student_profiles").select("id, student_id, full_name, role, preferred_language, created_at, is_active").order("created_at", { ascending: false }).then(({ data, error }) => { if (error) setStudentsError("Could not load student profiles."); else setAdminStudents(data ?? []); setStudentsLoading(false); }); }}>Refresh student list</button>
-        </div>}
+          </div>
         </div>}
         </section>
       ) : screen === "login" ? (
