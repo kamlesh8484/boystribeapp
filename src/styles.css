@@ -4,3 +4,23 @@
 .hero-copy h1,.hero-copy h2,.hero-actions .secondary,.hero-art,.features,footer{display:none!important}
 .hero-actions{display:flex!important;justify-content:center!important;width:100%!important;margin:0!important}
 .hero-actions .primary{min-width:180px!important;justify-content:center!important;border-radius:8px!important;padding:14px 24px!important;font-size:15px!important;font-weight:700!important;background:linear-gradient(100deg,#7f70e5,#6255d9)!important;box-shadow:0 5px 18px rgba(98,85,217,.18)!important}
+
+/* BOYSTRIBE app intro with softly floating feature cards */
+.hero{min-height:100dvh!important;height:auto!important;padding:38px 20px!important;background:radial-gradient(ellipse at 20% 15%, rgba(126,112,229,.28), transparent 42%),radial-gradient(ellipse at 85% 80%, rgba(55,120,210,.20), transparent 38%),linear-gradient(135deg,#0b1020 0%,#171b35 50%,#101827 100%)!important}
+.hero-copy{max-width:620px!important;margin:0 auto!important;gap:22px!important}
+.bt-app-intro{width:100%;display:flex;flex-direction:column;align-items:center;text-align:center;color:#f8f9ff}
+.bt-app-icon{width:66px;height:66px;display:grid;place-items:center;border-radius:20px;background:linear-gradient(135deg,#8174ed,#4d8de7);box-shadow:0 12px 35px rgba(100,100,230,.35);margin-bottom:12px}
+.bt-app-kicker{font-size:10px;letter-spacing:2.6px;font-weight:800;color:#b9b8ff}
+.bt-app-intro h1{font-size:clamp(34px,8vw,54px)!important;letter-spacing:3px;margin:8px 0 0!important;color:#fff!important;font-weight:900!important}
+.bt-app-intro h2{font-size:16px!important;letter-spacing:1.4px;margin:6px 0 0!important;color:#c5d7ff!important;font-weight:700!important}
+.bt-app-description{max-width:440px;font-size:14px;line-height:1.7;color:#c4cbe0;margin:12px 0 18px}
+.bt-app-features{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%;max-width:520px}
+.bt-float-card{display:flex;align-items:center;gap:11px;text-align:left;padding:14px 12px;border:1px solid rgba(255,255,255,.13);border-radius:16px;background:rgba(255,255,255,.07);backdrop-filter:blur(14px);box-shadow:0 10px 25px rgba(0,0,0,.16);color:#aebaff;animation:btFloat 5s ease-in-out infinite}
+.bt-float-card span{display:flex;flex-direction:column;gap:4px;min-width:0}
+.bt-float-card strong{font-size:12px;color:#f7f8ff;font-weight:750}
+.bt-float-card small{font-size:10px;line-height:1.4;color:#b7c1d9}
+.bt-float-two{animation-delay:.7s}.bt-float-three{animation-delay:1.4s}.bt-float-four{animation-delay:2.1s}
+@keyframes btFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.hero-actions{margin-top:8px!important}.hero-actions .primary{min-width:200px!important}
+@media(max-width:420px){.hero{padding:28px 16px!important}.bt-app-features{gap:9px}.bt-float-card{padding:12px 9px;gap:8px}.bt-float-card strong{font-size:11px}.bt-float-card small{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.bt-float-card{animation:none}}
