@@ -1,3 +1,4 @@
+
 import { supabase, isSupabaseConfigured } from "./supabase";
 
 export type StudentLoginResult =
@@ -15,7 +16,6 @@ export async function signInWithStudentId(
     };
   }
 
-  // Student IDs are resolved securely on the server; never map them to identities in the client.
   const { data, error } = await supabase.functions.invoke("student-auth", {
     body: {
       action: "sign_in",
@@ -50,5 +50,55 @@ export async function signInWithStudentId(
   return {
     ok: true,
     message: data?.message ?? "Signed in successfully.",
+  };
+}
+
+export async function sendPasswordResetEmail(email: string) {
+  if (!isSupabaseConfigured || !supabase) {
+    return {
+      ok: false,
+      message: "Supabase is not configured.",
+    };
+  }
+
+  const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+    redirectTo: "https://kamlesh8484.github.io/boystribeapp/",
+  });
+
+  if (error) {
+    return {
+      ok: false,
+      message: error.message,
+    };
+  }
+
+  return {
+    ok: true,
+    message: "Password reset email sent. Please check your inbox.",
+  };
+}
+
+export async function updateStudentPassword(password: string) {
+  if (!isSupabaseConfigured || !supabase) {
+    return {
+      ok: false,
+      message: "Supabase is not configured.",
+    };
+  }
+
+  const { error } = await supabase.auth.updateUser({
+    password,
+  });
+
+  if (error) {
+    return {
+      ok: false,
+      message: error.message,
+    };
+  }
+
+  return {
+    ok: true,
+    message: "Password updated successfully.",
   };
 }
