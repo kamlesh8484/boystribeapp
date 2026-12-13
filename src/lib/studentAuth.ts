@@ -25,10 +25,21 @@ export async function signInWithStudentId(
   });
 
   if (error) {
-    return {
-      ok: false,
-      message: "Student authentication service is not ready yet. The secure server function must be deployed first.",
-    };
+    // Edge Functions can return expected 4xx responses (e.g. wrong Login ID/password).
+    // Read the response body so those are not mislabeled as a deployment failure.
+    let message = "Could not reach the student authentication service. Please try again.";
+    try {
+      const context = error.context;
+      if (context instanceof Response) {
+        const payload = await context.clone().json();
+        if (typeof payload?.message === "string" && payload.message.trim()) {
+          message = payload.message;
+        }
+      }
+    } catch {
+      // Keep the safe fallback when the response body is unavailable.
+    }
+    return { ok: false, message };
   }
 
   if (!data?.ok || typeof data.session?.access_token !== "string" || typeof data.session?.refresh_token !== "string") {
