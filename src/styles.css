@@ -85,3 +85,29 @@ table td{color:rgba(232,230,221,.86)}
 .module-status svg{flex-shrink:0;color:#B6B3A4}
 @media(max-width:760px){.app-shell{padding:0 14px}.topbar{height:68px}.topbar-tools{gap:6px}.student-actionbar{gap:5px;margin-left:4px}.action-icon{width:34px;height:34px}.student-bottom-nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));width:auto;margin:0;padding:7px 5px;border-radius:22px}.nav-item{padding:8px 3px;font-size:9px}.nav-item svg{width:19px;height:19px}.login-section:has(.student-bottom-nav){padding-bottom:110px}.student-module-card{min-height:200px}}
 @media(min-width:761px){.student-bottom-nav{position:sticky;bottom:12px}}
+
+/* Student dashboard: desktop web sidebar + responsive student home cards */
+.student-workspace{width:100%;display:grid;grid-template-columns:224px minmax(0,1fr);gap:22px;align-items:start;margin-top:24px}
+.student-web-sidebar{position:sticky;top:22px;display:flex;flex-direction:column;gap:7px;padding:16px;border:1px solid rgba(232,230,221,.14);border-radius:22px;background:linear-gradient(160deg,rgba(21,41,71,.78),rgba(9,22,42,.82));box-shadow:0 18px 42px rgba(9,22,42,.24)}
+.sidebar-caption{font-size:10px;font-weight:800;letter-spacing:.14em;color:#B6B3A4;padding:8px 10px 12px}
+.sidebar-nav-item{display:flex;align-items:center;gap:12px;padding:12px 13px;border:1px solid transparent;border-radius:13px;background:transparent;color:rgba(232,230,221,.72);font-size:12px;font-weight:700;text-align:left;cursor:pointer}
+.sidebar-nav-item svg{width:18px;height:18px;color:#B6B3A4;flex-shrink:0}
+.sidebar-nav-item.active{background:rgba(37,64,105,.56);border-color:rgba(232,230,221,.1);color:#E8E6DD}
+.sidebar-footnote{display:flex;align-items:center;gap:8px;margin-top:14px;padding:12px 10px;border-top:1px solid rgba(232,230,221,.1);color:rgba(182,179,164,.65);font-size:10px}
+.student-main-content{min-width:0}
+.student-home-panel{padding:26px;border:1px solid rgba(232,230,221,.14);border-radius:24px;background:linear-gradient(145deg,rgba(21,41,71,.68),rgba(9,22,42,.76));box-shadow:0 22px 62px rgba(9,22,42,.28),inset 0 1px rgba(232,230,221,.08);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.student-home-heading{display:flex;align-items:center;justify-content:space-between;gap:18px}
+.student-home-heading h2{margin:9px 0;font-size:clamp(22px,3vw,30px);letter-spacing:-.035em}
+.student-home-heading .login-intro{margin-bottom:16px}
+.student-welcome-mark{display:grid;place-items:center;width:58px;height:58px;flex-shrink:0;border-radius:18px;background:rgba(37,64,105,.42);border:1px solid rgba(232,230,221,.12);color:#B6B3A4}
+.student-home-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:20px}
+.student-home-tile{display:flex;flex-direction:column;align-items:flex-start;gap:9px;min-height:166px;padding:18px;border:1px solid rgba(232,230,221,.13);border-radius:18px;background:linear-gradient(145deg,rgba(21,41,71,.62),rgba(9,22,42,.55));color:#E8E6DD;text-align:left;cursor:pointer;transition:transform .16s ease,border-color .16s ease}
+.student-home-tile:not(.informational):hover{transform:translateY(-2px);border-color:rgba(182,179,164,.4)}
+.student-home-tile.informational{cursor:default;opacity:.8}
+.tile-icon{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:rgba(37,64,105,.38);color:#B6B3A4}
+.tile-icon svg{width:19px;height:19px}
+.student-home-tile strong{font-size:13px}
+.student-home-tile small{font-size:11px;line-height:1.6;color:rgba(182,179,164,.72)}
+.tile-link{margin-top:auto;font-size:10px;font-weight:800;color:#B6B3A4}
+@media(min-width:761px){.student-bottom-nav{display:none}.student-workspace{margin-bottom:28px}.login-section:has(.student-workspace){align-items:stretch}.login-section:has(.student-workspace)>.login-card{margin:0 auto}}
+@media(max-width:760px){.student-workspace{display:block;margin-top:18px}.student-web-sidebar{display:none}.student-home-panel{padding:20px 16px;border-radius:21px}.student-home-grid{grid-template-columns:1fr;gap:10px}.student-home-tile{min-height:145px;padding:16px}.student-home-heading h2{font-size:23px}.student-welcome-mark{width:48px;height:48px;border-radius:15px}.student-main-content{padding-bottom:90px}}
