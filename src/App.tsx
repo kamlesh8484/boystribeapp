@@ -78,6 +78,10 @@ export default function App() {
   const [selfNewPassword, setSelfNewPassword] = useState("");
   const [selfConfirmPassword, setSelfConfirmPassword] = useState("");
   const [selfPasswordLoading, setSelfPasswordLoading] = useState(false);
+  const [adminNotices, setAdminNotices] = useState<Array<{id:string; title:string; body:string; is_published:boolean; created_at:string}>>([]);
+  const [noticeTitle, setNoticeTitle] = useState("");
+  const [noticeBody, setNoticeBody] = useState("");
+  const [noticeSaving, setNoticeSaving] = useState(false);
   const t = copy[language];
 
   useEffect(() => {
@@ -152,6 +156,39 @@ export default function App() {
     });
     return () => { active = false; };
   }, [screen, accountRole]);
+  useEffect(() => {
+    if (screen !== "dashboard" || !accountRole || !supabase) return;
+    let active = true;
+    const query = supabase.from("boystribe_notices").select("id, title, body, is_published, created_at").order("created_at", { ascending: false });
+    (accountRole === "student" ? query.eq("is_published", true) : query).then(({ data, error }) => {
+      if (!active) return;
+      if (error) setNotice("Could not load announcements.");
+      else setAdminNotices(data ?? []);
+    });
+    return () => { active = false; };
+  }, [screen, accountRole]);
+
+  async function handleCreateNotice(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!supabase || !noticeTitle.trim() || !noticeBody.trim()) return;
+    setNoticeSaving(true);
+    const { error } = await supabase.from("boystribe_notices").insert({ title: noticeTitle.trim(), body: noticeBody.trim(), is_published: true });
+    if (error) setNotice("Could not publish notice. Please try again.");
+    else {
+      setNoticeTitle(""); setNoticeBody(""); setNotice("Notice published successfully.");
+      const { data } = await supabase.from("boystribe_notices").select("id, title, body, is_published, created_at").order("created_at", { ascending: false });
+      setAdminNotices(data ?? []);
+    }
+    setNoticeSaving(false);
+  }
+
+  async function handleDeleteNotice(id: string) {
+    if (!supabase) return;
+    const { error } = await supabase.from("boystribe_notices").delete().eq("id", id);
+    if (error) setNotice("Could not delete notice.");
+    else setAdminNotices((items) => items.filter((item) => item.id !== id));
+  }
+
   async function handleLogin(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!studentId.trim() || !password) {
@@ -313,7 +350,7 @@ export default function App() {
           <div style={{ borderTop: "1px solid var(--border, #ddd)", paddingTop: 18, marginTop: 8 }}>
             <div className="eyebrow">NOTICES</div>
             <h3 style={{ marginTop: 8 }}>Today's Notices</h3>
-            <p className="login-intro">No notices yet. New announcements from your admin will appear here.</p>
+            {adminNotices.length === 0 ? <p className="login-intro">No notices yet. New announcements from your admin will appear here.</p> : <div style={{ display: "grid", gap: 12, marginTop: 14 }}>{adminNotices.map((item) => <article key={item.id} style={{ padding: 14, border: "1px solid var(--border, #ddd)", borderRadius: 12 }}><h4 style={{ margin: "0 0 8px" }}>{item.title}</h4><p style={{ whiteSpace: "pre-wrap", margin: 0 }}>{item.body}</p><p className="login-intro" style={{ marginTop: 8, fontSize: 12 }}>{new Date(item.created_at).toLocaleString()}</p></article>)}</div>}
           </div>
         </div>}
         {accountRole === "student" && <div className="login-card" style={{ marginTop: 24, width: "min(100%, 900px)", textAlign: "left" }}>
@@ -339,6 +376,15 @@ export default function App() {
         </div>}
         {accountRole === "master_admin" && <div className="login-card" style={{ marginTop: 24, width: "min(100%, 900px)" }}>
           <div className="eyebrow">ADMIN TOOLS</div>
+          <h2 style={{ marginTop: 8 }}>Notices & Announcements</h2>
+          <p className="login-intro">Publish updates that appear on every student dashboard.</p>
+          <form onSubmit={handleCreateNotice} style={{ display: "grid", gap: 12, margin: "16px 0 24px", textAlign: "left" }}>
+            <div><label htmlFor="notice-title">Notice title</label><input id="notice-title" required maxLength={160} value={noticeTitle} onChange={(event) => setNoticeTitle(event.target.value)} placeholder="Enter announcement title" /></div>
+            <div><label htmlFor="notice-body">Message</label><textarea id="notice-body" required maxLength={4000} rows={4} value={noticeBody} onChange={(event) => setNoticeBody(event.target.value)} placeholder="Write announcement details" style={{ width: "100%" }} /></div>
+            <div><button className="primary login-submit" type="submit" disabled={noticeSaving}>{noticeSaving ? "Publishing..." : "Publish Notice"}<ArrowRight size={18} /></button></div>
+          </form>
+          {adminNotices.length > 0 && <div style={{ display: "grid", gap: 10, marginBottom: 24 }}>{adminNotices.map((item) => <article key={item.id} style={{ padding: 14, border: "1px solid var(--border, #ddd)", borderRadius: 12, textAlign: "left" }}><h3 style={{ margin: "0 0 8px" }}>{item.title}</h3><p style={{ whiteSpace: "pre-wrap" }}>{item.body}</p><div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}><small>{new Date(item.created_at).toLocaleString()}</small><button className="secondary" type="button" onClick={() => handleDeleteNotice(item.id)}>Delete</button></div></article>)}</div>}
+          <div style={{ borderTop: "1px solid var(--border, #ddd)", paddingTop: 20 }}>
           <h2 style={{ marginTop: 8 }}>Student Management</h2>
           <p className="login-intro">Review student accounts and their assigned Login IDs.</p>
           <form onSubmit={handleCreateStudent} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 12, margin: "20px 0", textAlign: "left" }}>
@@ -379,6 +425,7 @@ export default function App() {
             </table>
           </div>}
           <button className="secondary" type="button" style={{ marginTop: 16 }} onClick={() => { setStudentsLoading(true); setStudentsError(""); supabase?.from("student_profiles").select("id, student_id, full_name, role, preferred_language, created_at, is_active").order("created_at", { ascending: false }).then(({ data, error }) => { if (error) setStudentsError("Could not load student profiles."); else setAdminStudents(data ?? []); setStudentsLoading(false); }); }}>Refresh student list</button>
+        </div>}
         </div>}
         </section>
       ) : screen === "login" ? (
