@@ -241,13 +241,20 @@ export default function App() {
 
   async function saveSettingsPatch(patch: Partial<Preferences>) {
     if (!supabase) { setNotice("Authentication configuration is missing."); return; }
+    if (settingsSaving) return;
     setSettingsSaving(true);
-    const next = { ...preferences, ...patch };
-    const { error } = await supabase.from("student_profiles").update(patch).eq("id", (await supabase.auth.getUser()).data.user?.id);
-    setSettingsSaving(false);
-    if (error) { setNotice("Could not save settings. Please try again."); return; }
-    setPreferences(next);
-    setNotice("Settings saved successfully.");
+    try {
+      const { data: authData, error: authError } = await supabase.auth.getUser();
+      if (authError || !authData.user) { setNotice("Your session expired. Please sign in again."); return; }
+      const { error } = await supabase.from("student_profiles").update(patch).eq("id", authData.user.id);
+      if (error) { setNotice("Could not save this setting. Please try again."); return; }
+      setPreferences(current => ({ ...current, ...patch }));
+      setNotice("Setting saved successfully.");
+    } catch {
+      setNotice("A network error occurred while saving. Please try again.");
+    } finally {
+      setSettingsSaving(false);
+    }
   }
 
   async function submitAccountDeletionRequest() {
@@ -312,7 +319,7 @@ export default function App() {
   }
 
   return (
-    <main className="app-shell">
+    <main className="app-shell" data-appearance={preferences.appearance_preference}>
       <header className="topbar">
         <button className="brand" onClick={() => { setScreen("home"); setNotice(""); }} aria-label="BOYSTRIBE home">
           <span className="brand-mark">B</span><span>BOYSTRIBE</span>
@@ -335,7 +342,7 @@ export default function App() {
           <button className="primary login-submit" type="button" onClick={async () => { if (supabase) await supabase.auth.signOut(); setAccountRole(null); setAccountName(""); setStudentId(""); setPassword(""); setScreen("home"); setNotice(""); }}>Sign out<ArrowRight size={18} /></button>
         </div>}
 
-        {accountRole === "student" && (activeDashTab === "account" ? <div className="login-card" style={{ marginTop: 24, width: "min(100%, 900px)", textAlign: "left" }}>
+        {accountRole === "student" && <div className="student-workspace">
           <div className="eyebrow">MY ACCOUNT</div>
           <h2 style={{ marginTop: 8 }}>My Profile</h2>
           {profileLoading ? <p className="login-notice">Loading your profile...</p> : studentProfile ? <div className="account-identity-card"><div className="account-avatar"><UserRound size={28}/></div><div className="account-identity-main"><strong>{studentProfile.full_name || "Student"}</strong><span>Student account</span></div><div className="account-id-chip"><small>LOGIN ID</small><strong>{studentProfile.student_id}</strong></div></div> : null}
@@ -356,7 +363,18 @@ export default function App() {
               <div style={{ display: "flex", alignItems: "end" }}><button className="primary login-submit" type="submit" disabled={selfPasswordLoading}>{selfPasswordLoading ? "Updating..." : "Change password"}<ArrowRight size={18} /></button></div>
             </form>
           </div>
-        </div> : <div className="student-workspace">
+        {activeDashTab === "account" ? <div className="student-home-panel" style={{ textAlign: "left" }}>
+          <div className="eyebrow">MY ACCOUNT</div><h2 style={{ marginTop: 8 }}>My Profile</h2>
+          {profileLoading ? <p className="login-notice">Loading your profile...</p> : studentProfile ? <div className="account-identity-card"><div className="account-avatar"><UserRound size={28}/></div><div className="account-identity-main"><strong>{studentProfile.full_name || "Student"}</strong><span>Student account</span></div><div className="account-id-chip"><small>LOGIN ID</small><strong>{studentProfile.student_id}</strong></div></div> : null}
+          {profileLoading ? null : studentProfile ? <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 14, margin: "18px 0" }}>
+            <div><label>Full name</label><p style={{ marginTop: 6 }}>{studentProfile.full_name || "—"}</p></div><div><label>Login ID</label><p style={{ marginTop: 6 }}>{studentProfile.student_id}</p></div><div><label>Email</label><p style={{ marginTop: 6 }}>{studentProfile.email || "—"}</p></div><div><label>Preferred language</label><p style={{ marginTop: 6 }}>{studentProfile.preferred_language.toUpperCase()}</p></div><div><label>Account role</label><p style={{ marginTop: 6 }}>Student</p></div><div><label>Joined</label><p style={{ marginTop: 6 }}>{new Date(studentProfile.created_at).toLocaleDateString()}</p></div>
+          </div> : <p className="login-notice">Profile details are not available right now.</p>}
+          <div style={{ borderTop: "1px solid var(--border, #ddd)", paddingTop: 18, marginTop: 8 }}><h3>Change my password</h3><p className="login-intro">Choose a new password with at least 8 characters.</p>
+            <form onSubmit={handleSelfPasswordChange} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 12 }}>
+              <div><label htmlFor="self-new-password">New password</label><input id="self-new-password" type="password" autoComplete="new-password" required minLength={8} maxLength={128} value={selfNewPassword} onChange={(event) => setSelfNewPassword(event.target.value)} /></div><div><label htmlFor="self-confirm-password">Confirm new password</label><input id="self-confirm-password" type="password" autoComplete="new-password" required minLength={8} maxLength={128} value={selfConfirmPassword} onChange={(event) => setSelfConfirmPassword(event.target.value)} /></div><div style={{ display: "flex", alignItems: "end" }}><button className="primary login-submit" type="submit" disabled={selfPasswordLoading}>{selfPasswordLoading ? "Updating..." : "Change password"}<ArrowRight size={18} /></button></div>
+            </form>
+          </div>
+        </div> : activeDashTab === "home" ? <div className="student-home-panel">
           <aside className="student-web-sidebar" aria-label="Web student navigation"><div className="sidebar-caption">STUDENT SPACE</div>
             {(["home","notices","study","stay","account","settings"] as const).map((tab) => <button key={tab} className={activeDashTab === tab ? "sidebar-nav-item active" : "sidebar-nav-item"} onClick={() => setActiveDashTab(tab)}>{tab === "home" ? <Home/> : tab === "notices" ? <Bell/> : tab === "study" ? <BookOpen/> : tab === "stay" ? <Search/> : tab === "account" ? <UserRound/> : <SlidersHorizontal/>}<span>{tab === "home" ? "Home" : tab === "notices" ? "Notices" : tab === "study" ? "Study Materials" : tab === "stay" ? "Stay & Hostel" : tab === "account" ? "Account" : "Settings"}</span></button>)}
             <div className="sidebar-footnote"><ShieldCheck size={15}/> Secure student access</div>
@@ -380,7 +398,7 @@ export default function App() {
 <section className="settings-group"><div className="settings-group-title"><ShieldCheck size={19}/><div><strong>Account & Security</strong><small>Account tools and protection</small></div></div><button className="settings-row-action" onClick={() => setActiveDashTab("account")}><span><strong>My Profile / Change Password</strong><small>Edit account info or change password</small></span><ArrowRight size={18}/></button><button className="settings-row-action" style={{marginTop:10}} onClick={async () => { if(supabase) await supabase.auth.signOut(); setAccountRole(null);setAccountName("");setStudentId("");setPassword("");setScreen("home");setNotice(""); }}><span><strong>Sign Out</strong><small>Sign out securely from this device</small></span><ArrowRight size={18}/></button></section>
 <section className="settings-group"><div className="settings-group-title"><ShieldCheck size={19}/><div><strong>Delete Account</strong><small>Send a request to the BOYSTRIBE administrator</small></div></div><p className="settings-info-note">Your account will not be deleted on request. The admin must approve it; deletion is intended to happen immediately after approval.</p><label htmlFor="deletion-reason">Reason (optional)</label><textarea id="deletion-reason" rows={3} maxLength={500} value={deletionReason} onChange={(e)=>setDeletionReason(e.target.value)} placeholder="Tell us why you want to delete your account" />{deletionRequestStatus && <p className="login-notice" role="status">{deletionRequestStatus}</p>}<button className="secondary" type="button" disabled={deletionRequestLoading} onClick={submitAccountDeletionRequest} style={{marginTop:12}}>{deletionRequestLoading?"Sending request...":"Request Account Deletion"}</button></section></div> : <div className="login-card student-module-card" style={{ marginTop: 24, width: "100%" }}><div className="eyebrow">BOYSTRIBE STUDENT SPACE</div><h2 style={{marginTop:8}}>{activeDashTab === "notices" ? "Student Notices" : activeDashTab === "stay" ? "Stay & Accommodation" : "Learning Resources"}</h2><p className="login-intro">{activeDashTab === "notices" ? "College updates, important announcements, and student notices will be organized here." : activeDashTab === "stay" ? "Explore student accommodation, hostel and PG information, and roommate resources here." : "Access study materials, learning resources, and academic support here."}</p><div className="module-status"><ShieldCheck size={17}/> This section is ready for its live data connection.</div></div>}
           </div>
-          </div>)}
+          </div>}
         {accountRole === "student" && <nav className="student-bottom-nav" aria-label="Student navigation"><button className={activeDashTab === "home" ? "nav-item active" : "nav-item"} onClick={() => setActiveDashTab("home")}><Home/><span>Home</span></button><button className={activeDashTab === "notices" ? "nav-item active" : "nav-item"} onClick={() => setActiveDashTab("notices")}><Bell/><span>Notices</span></button><button className={activeDashTab === "stay" ? "nav-item active" : "nav-item"} onClick={() => setActiveDashTab("stay")}><Search/><span>Stay</span></button><button className={activeDashTab === "study" ? "nav-item active" : "nav-item"} onClick={() => setActiveDashTab("study")}><BookOpen/><span>Study</span></button><button className={activeDashTab === "account" ? "nav-item active" : "nav-item"} onClick={() => setActiveDashTab("account")}><UserRound/><span>Account</span></button><button className={activeDashTab === "settings" ? "nav-item active" : "nav-item"} onClick={() => setActiveDashTab("settings")}><SlidersHorizontal/><span>Settings</span></button></nav>}
         {accountRole === "master_admin" && <div className="login-card" style={{ marginTop: 24, width: "min(100%, 900px)" }}>
           <div className="eyebrow">ADMIN TOOLS</div>
