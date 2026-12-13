@@ -350,3 +350,62 @@ button:focus-visible,a:focus-visible{outline:2px solid #8ea7ff;outline-offset:3p
 @media(max-width:900px){.student-workspace{grid-template-columns:220px minmax(0,1fr);gap:16px}.hero{min-height:460px}}
 @media(max-width:760px){.app-shell{padding:0 14px}.topbar{height:66px}.hero{grid-template-columns:1fr;gap:10px;padding:35px 0 46px}.hero-art{min-height:255px;order:0}.hero-copy{order:1}.hero h1{font-size:clamp(39px,11vw,60px)}.feature-grid{grid-template-columns:1fr}.feature{min-height:155px}.student-workspace{display:block}.student-web-sidebar{display:none}.student-home-panel{padding:19px 15px}.student-home-grid{grid-template-columns:1fr}.student-home-tile{min-height:142px}.student-bottom-nav{left:10px;right:10px;bottom:calc(9px + env(safe-area-inset-bottom));padding:7px 5px}.nav-item{font-size:9px;padding:8px 3px}.login-section:has(.student-workspace){padding-bottom:104px}}
 @media(max-width:480px){.login-card{padding:22px 17px;border-radius:20px}.hero-actions .primary,.hero-actions .secondary{min-height:48px}.card-top{right:0}.card-bottom{left:0}}
+
+
+/* BOYSTRIBE LIGHT LIQUID GLASS — animated ambient wallpaper; presentation-only, data/auth unchanged */
+:root{
+ --bg:#f3f7ff;--surface:#ffffffd9;--line:#cbd8ee99;--text:#17233d;--muted:#596985;
+ --accent:#536de8;--accent-2:#38b9c8;
+}
+html,body,#root{min-height:100%;background:#f4f7ff;color:#17233d}
+body{isolation:isolate;background:linear-gradient(135deg,#f8fbff 0%,#eef4ff 48%,#f5f0ff 100%);color:#17233d}
+body::before{
+ content:"";position:fixed;inset:-22%;z-index:-1;pointer-events:none;
+ background:
+ radial-gradient(ellipse at 16% 22%,rgba(110,164,255,.38),transparent 34%),
+ radial-gradient(ellipse at 78% 25%,rgba(116,226,221,.32),transparent 30%),
+ radial-gradient(ellipse at 64% 82%,rgba(190,157,255,.3),transparent 36%),
+ radial-gradient(ellipse at 28% 76%,rgba(255,202,220,.22),transparent 28%);
+ filter:blur(18px);animation:btAmbientFlow 20s ease-in-out infinite alternate;
+}
+@keyframes btAmbientFlow{0%{transform:translate3d(-2%,1%,0) scale(1)}50%{transform:translate3d(2%,-2%,0) scale(1.06)}100%{transform:translate3d(-1%,2%,0) scale(1.03)}}
+.app-shell{position:relative;color:#17233d}
+.topbar{background:rgba(255,255,255,.52);border:1px solid rgba(255,255,255,.72);border-radius:22px;margin-top:12px;padding-inline:16px;backdrop-filter:blur(28px) saturate(170%);-webkit-backdrop-filter:blur(28px) saturate(170%);box-shadow:0 10px 34px rgba(70,103,160,.08)}
+.brand{color:#17233d}.brand-mark{background:linear-gradient(140deg,#718cff,#51c8d6);color:white;box-shadow:0 8px 24px #657eea33}
+.language-picker,.action-icon{background:rgba(255,255,255,.68);border:1px solid #d5e0f2;color:#243451;backdrop-filter:blur(20px)}
+.lang{color:#52627f}.lang.active{background:linear-gradient(135deg,#6b83f3,#7b68dc);color:white}
+.hero{position:relative;border-radius:34px;padding-inline:clamp(18px,3vw,42px);overflow:hidden}
+.hero::before{content:"";position:absolute;inset:12px;border-radius:32px;background:linear-gradient(135deg,rgba(255,255,255,.66),rgba(236,245,255,.28));border:1px solid rgba(255,255,255,.8);box-shadow:0 24px 70px rgba(73,103,164,.09),inset 0 1px 0 white;backdrop-filter:blur(26px) saturate(150%);-webkit-backdrop-filter:blur(26px) saturate(150%);z-index:0}
+.hero-copy,.hero-art{position:relative;z-index:1}
+.hero h1{color:#182642}.hero h1 span{background:linear-gradient(90deg,#536de8,#1aaebd,#8a67df);background-clip:text}
+.hero p{color:#586984}.hero .eyebrow,.eyebrow,.section-heading>span{color:#526de0}
+.pulse{background:#29bda8;box-shadow:0 0 14px #29bda855}
+.primary,.secondary{border-radius:16px}
+.primary{background:linear-gradient(135deg,#667ff0,#7764d9);border:1px solid #ffffff70;box-shadow:0 10px 25px #6e79e333;color:white}
+.secondary{background:rgba(255,255,255,.72);border:1px solid #cbd8ee;color:#243451;backdrop-filter:blur(18px)}
+.core{background:linear-gradient(145deg,rgba(255,255,255,.83),rgba(224,238,255,.62));border:1px solid #ffffffd9;color:#5d73df;box-shadow:0 24px 70px #7d9de52a,inset 0 1px white;backdrop-filter:blur(30px) saturate(160%)}
+.orbit{border-color:#8199ed55}.orbit-two{border-color:#4dc9c455}
+.float-card{background:rgba(255,255,255,.72);border:1px solid #ffffffd9;border-radius:20px;color:#263653;box-shadow:0 18px 42px #6889bd24;backdrop-filter:blur(28px) saturate(160%)}.float-card b{color:#536de8}
+.features{border-color:#d4e0f2}.section-heading h2{color:#1c2b47}
+.feature{background:linear-gradient(145deg,rgba(255,255,255,.82),rgba(239,246,255,.72));border:1px solid rgba(255,255,255,.9);border-radius:24px;box-shadow:0 16px 38px #7895c51a;backdrop-filter:blur(24px);color:#1d2b47}.feature:hover{border-color:#9eaff2;box-shadow:0 20px 45px #7895c52b}.feature p{color:#5a6b86}.feature-number{color:#91a0bd}.purple,.blue,.green{background:#e8edff;color:#526de8}
+.login-section{position:relative;isolation:isolate}
+.login-section:not(:has(.student-workspace)){min-height:calc(100vh - 100px);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.login-section:not(:has(.student-workspace))::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 20% 20%,#b7d4ff55,transparent 42%),radial-gradient(ellipse at 82% 76%,#cfc2ff55,transparent 42%);animation:btLoginGlow 14s ease-in-out infinite alternate}
+@keyframes btLoginGlow{to{transform:translate(2%,-2%) scale(1.05)}}
+.login-card,.student-home-panel,.student-web-sidebar{background:linear-gradient(145deg,rgba(255,255,255,.82),rgba(242,247,255,.7));border:1px solid rgba(255,255,255,.92);border-radius:26px;box-shadow:0 24px 70px rgba(69,99,155,.14),inset 0 1px 0 white;backdrop-filter:blur(30px) saturate(160%);-webkit-backdrop-filter:blur(30px) saturate(160%);color:#1b2a46}
+.login-card h1,.login-card h2,.login-card h3{color:#1b2a46}.login-mark,.student-welcome-mark,.account-avatar{background:linear-gradient(145deg,#e8edff,#e0f8fa);border:1px solid #d7e3ff;color:#5c72e4;border-radius:17px}
+.login-intro{color:#5a6b86}.login-card label{color:#293b59;font-weight:650}
+.login-card input,.login-card select,.login-card textarea,.login-card form select{background:rgba(255,255,255,.82);border:1px solid #d3def0;color:#17233d;border-radius:13px;box-shadow:inset 0 1px 2px #6e8cb00b}
+.login-card input:focus,.login-card select:focus,.login-card textarea:focus{border-color:#8195ef;box-shadow:0 0 0 4px #8296f022;outline:none}
+.login-card input::placeholder,.login-card textarea::placeholder{color:#8a99b2}.login-notice{background:#edf2ff;border:1px solid #d6e0ff;color:#34496f;border-radius:14px}.login-safety{color:#71819c}.login-safety svg{color:#20a994}
+.student-workspace{color:#1b2a46}
+.student-web-sidebar{background:rgba(255,255,255,.65);border-color:#ffffffd9}
+.sidebar-caption{color:#687be0}.sidebar-nav-item{color:#596b88}.sidebar-nav-item.active{background:linear-gradient(135deg,#e9eeff,#edf8ff);border-color:#d6e0ff;color:#263858}.sidebar-nav-item svg{color:#6177e5}
+.student-home-panel{background:rgba(255,255,255,.64)}.student-home-tile,.account-identity-card{background:linear-gradient(145deg,rgba(255,255,255,.86),rgba(239,246,255,.72));border:1px solid #ffffffd9;border-radius:20px;box-shadow:0 12px 32px #7895c51a;color:#1c2b47}.student-home-tile:not(.informational):hover{border-color:#aab8f5}.tile-icon{background:#e8edff;color:#5d73df;border-radius:14px}.tile-link{color:#5d73df}
+.student-bottom-nav{background:rgba(255,255,255,.78);border:1px solid #ffffffd9;border-radius:22px;box-shadow:0 18px 45px #6685b52b;backdrop-filter:blur(28px) saturate(160%);color:#30415f}.nav-item{color:#71809b}.nav-item.active{background:linear-gradient(135deg,#e9eeff,#edf8ff);color:#334b79}.nav-item.active svg{color:#6177e5}
+.login-card table{background:rgba(255,255,255,.8);border-color:#d6e0f0}.login-card table th{background:#eaf0ff;color:#5269d5}.login-card table td,.login-card table th{border-bottom-color:#dbe4f2!important}.login-card table td{color:#2b3c59}
+.settings-group{background:rgba(255,255,255,.58);border-color:#d9e4f3;color:#1b2a46}.settings-group-title strong,.settings-password-block h3{color:#1b2a46}.settings-group small,.settings-info-note{color:#63748e}
+footer{border-color:#d8e3f2;color:#4f6180}.footer-note{color:#7c8ba5}
+button:focus-visible,a:focus-visible{outline:2px solid #7c91ef;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){body::before,.login-section:not(:has(.student-workspace))::before{animation:none!important}*{scroll-behavior:auto!important;transition-duration:.01ms!important}}
+@media(max-width:760px){.hero::before{inset:4px;border-radius:26px}.topbar{border-radius:18px}.login-section:not(:has(.student-workspace)){min-height:calc(100svh - 80px)}}
