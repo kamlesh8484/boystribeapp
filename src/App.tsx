@@ -450,7 +450,7 @@ export default function App() {
           </div>
           </div>}
         {accountRole === "student" && <nav className="student-bottom-nav" aria-label="Student navigation"><button className={activeDashTab === "home" ? "nav-item active" : "nav-item"} onClick={() => setActiveDashTab("home")}><Home/><span>Home</span></button><button className={activeDashTab === "hostel" ? "nav-item active" : "nav-item"} onClick={() => setActiveDashTab("hostel")}><Search/><span>Hostel</span></button><button className={activeDashTab === "mess" ? "nav-item active" : "nav-item"} onClick={() => setActiveDashTab("mess")}><Users/><span>Mess</span></button><button className={activeDashTab === "study" ? "nav-item active" : "nav-item"} onClick={() => setActiveDashTab("study")}><BookOpen/><span>Study</span></button><button className={activeDashTab === "account" ? "nav-item active" : "nav-item"} onClick={() => setActiveDashTab("account")}><UserRound/><span>Account</span></button></nav>}
-        {accountRole === "master_admin" && <div className="login-card" style={{ marginTop: 24, width: "min(100%, 900px)" }}>
+        {accountRole === "master_admin" && <div className="login-card admin-dashboard-shell" style={{ marginTop: 24, width: "min(100%, 900px)" }}>
           <div className="eyebrow">ADMIN TOOLS</div>
           <NoticeModule role="master_admin" />
           <StayRoomModule role="master_admin" kind="hostel" />
