@@ -49,7 +49,9 @@ export default function App() {
   const [screen, setScreen] = useState<Screen>("home");
   const [studentId, setStudentId] = useState("");
   const [password, setPassword] = useState("");
-  const [notice, setNotice] = useState("");
+  const [resetEmail, setResetEmail] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const t = copy[language];
 
   async function handleLogin(event: FormEvent<HTMLFormElement>) {
