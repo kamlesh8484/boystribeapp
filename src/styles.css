@@ -179,3 +179,11 @@
 .login-safety{border-top:1px solid #efefef!important;color:#737373!important;font-size:10px!important;margin-top:18px!important;padding-top:14px!important}
 .login-safety svg{color:#6255d9!important}
 @media(max-width:480px){.login-section{padding:18px 12px!important}.login-card{padding:26px 22px 22px!important}}
+
+
+/* BOYSTRIBE homepage: minimal, polished hero; remove preview copy and extra sections */
+.hero-copy h1{font-size:0!important;line-height:1.08!important;letter-spacing:-.055em!important}
+.hero-copy h1 br{display:none!important}
+.hero-copy h1 span{display:inline-block!important;font-size:clamp(42px,8vw,76px)!important;line-height:1.08!important;font-weight:850!important}
+.features{display:none!important}
+footer .footer-note{display:none!important}
