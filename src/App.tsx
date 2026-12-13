@@ -294,19 +294,20 @@ export default function App() {
       </header>
 
       {screen === "dashboard" ? (
-        <section className="login-section"><div className="login-card">
-          <div className="login-mark">{accountRole === "master_admin" ? <ShieldCheck size={34} /> : <GraduationCap size={34} />}</div>
-          <div className="eyebrow">{accountRole === "master_admin" ? "BOYSTRIBE ADMIN PORTAL" : "BOYSTRIBE STUDENT PORTAL"}</div>
-          <h1>{accountRole === "master_admin" ? "Admin Dashboard" : "Student Dashboard"}</h1>
-          <p className="login-intro">Welcome{accountName ? ", " + accountName : ""}. You are signed in to your {accountRole === "master_admin" ? "administrator" : "student"} account.</p>
+        <section className="login-section">{accountRole === "master_admin" && <div className="login-card">
+          <div className="login-mark"><ShieldCheck size={34} /></div>
+          <div className="eyebrow">BOYSTRIBE ADMIN PORTAL</div>
+          <h1>Admin Dashboard</h1>
+          <p className="login-intro">Welcome{accountName ? ", " + accountName : ""}. You are signed in to your administrator account.</p>
           <div className="login-safety"><ShieldCheck size={16} /> Access is controlled by the role assigned securely in Supabase.</div>
           <button className="primary login-submit" type="button" onClick={async () => { if (supabase) await supabase.auth.signOut(); setAccountRole(null); setAccountName(""); setStudentId(""); setPassword(""); setScreen("home"); setNotice(""); }}>Sign out<ArrowRight size={18} /></button>
-        </div>
+        </div>}
 
         {accountRole === "student" && (activeDashTab === "account" ? <div className="login-card" style={{ marginTop: 24, width: "min(100%, 900px)", textAlign: "left" }}>
           <div className="eyebrow">MY ACCOUNT</div>
           <h2 style={{ marginTop: 8 }}>My Profile</h2>
-          {profileLoading ? <p className="login-notice">Loading your profile...</p> : studentProfile ? <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 14, margin: "18px 0" }}>
+          {profileLoading ? <p className="login-notice">Loading your profile...</p> : studentProfile ? <div className="account-identity-card"><div className="account-avatar"><UserRound size={28}/></div><div className="account-identity-main"><strong>{studentProfile.full_name || "Student"}</strong><span>Student account</span></div><div className="account-id-chip"><small>LOGIN ID</small><strong>{studentProfile.student_id}</strong></div></div> : null}
+          {profileLoading ? null : studentProfile ? <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 14, margin: "18px 0" }}>
             <div><label>Full name</label><p style={{ marginTop: 6 }}>{studentProfile.full_name || "—"}</p></div>
             <div><label>Login ID</label><p style={{ marginTop: 6 }}>{studentProfile.student_id}</p></div>
             <div><label>Email</label><p style={{ marginTop: 6 }}>{studentProfile.email || "—"}</p></div>
