@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useState } from "react";
-import { ArrowLeft, ArrowRight, BookOpen, GraduationCap, Languages, ShieldCheck, Users } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, GraduationCap, Languages, ShieldCheck, Users, Home, Bell, Search, UserRound, MoreHorizontal } from "lucide-react";
 import {
   signInWithStudentId,
   sendPasswordResetEmail,
@@ -49,6 +49,7 @@ const copy = {
 export default function App() {
   const [language, setLanguage] = useState<Language>("EN");
   const [screen, setScreen] = useState<Screen>("home");
+  const [activeDashTab, setActiveDashTab] = useState<"home" | "notices" | "stay" | "study" | "account">("home");
   const [studentId, setStudentId] = useState("");
   const [accountRole, setAccountRole] = useState<"student" | "master_admin" | null>(null);
   const [accountName, setAccountName] = useState("");
@@ -302,7 +303,7 @@ export default function App() {
           <button className="primary login-submit" type="button" onClick={async () => { if (supabase) await supabase.auth.signOut(); setAccountRole(null); setAccountName(""); setStudentId(""); setPassword(""); setScreen("home"); setNotice(""); }}>Sign out<ArrowRight size={18} /></button>
         </div>
 
-        {accountRole === "student" && <div className="login-card" style={{ marginTop: 24, width: "min(100%, 900px)", textAlign: "left" }}>
+        {accountRole === "student" && {activeDashTab === "account" ? <div className="login-card" style={{ marginTop: 24, width: "min(100%, 900px)", textAlign: "left" }}>
           <div className="eyebrow">MY ACCOUNT</div>
           <h2 style={{ marginTop: 8 }}>My Profile</h2>
           {profileLoading ? <p className="login-notice">Loading your profile...</p> : studentProfile ? <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 14, margin: "18px 0" }}>
@@ -322,7 +323,8 @@ export default function App() {
               <div style={{ display: "flex", alignItems: "end" }}><button className="primary login-submit" type="submit" disabled={selfPasswordLoading}>{selfPasswordLoading ? "Updating..." : "Change password"}<ArrowRight size={18} /></button></div>
             </form>
           </div>
-        </div>}
+        </div> : <div className="login-card student-module-card" style={{ marginTop: 24, width: "min(100%, 900px)" }}><div className="eyebrow">BOYSTRIBE STUDENT SPACE</div><h2 style={{marginTop:8}}>{activeDashTab === "home" ? "Your Student Dashboard" : activeDashTab === "notices" ? "Student Notices" : activeDashTab === "stay" ? "Stay & Accommodation" : "Learning Resources"}</h2><p className="login-intro">{activeDashTab === "home" ? `Welcome${accountName ? ", " + accountName : ""}. Your BOYSTRIBE student space is ready.` : activeDashTab === "notices" ? "College updates, important announcements, and student notices will be organized here." : activeDashTab === "stay" ? "Explore student accommodation, hostel and PG information, and roommate resources here." : "Access study materials, learning resources, and academic support here."}</p><div className="module-status"><ShieldCheck size={17}/> {activeDashTab === "home" ? "Your account is securely connected." : "This BOYSTRIBE module is prepared in the interface; its data and actions will be connected in the next implementation phase."}</div></div>}
+        {accountRole === "student" && <nav className="student-bottom-nav" aria-label="Student navigation"><button className={activeDashTab === "home" ? "nav-item active" : "nav-item"} onClick={() => setActiveDashTab("home")}><Home/><span>Home</span></button><button className={activeDashTab === "notices" ? "nav-item active" : "nav-item"} onClick={() => setActiveDashTab("notices")}><Bell/><span>Notices</span></button><button className={activeDashTab === "stay" ? "nav-item active" : "nav-item"} onClick={() => setActiveDashTab("stay")}><Search/><span>Stay</span></button><button className={activeDashTab === "study" ? "nav-item active" : "nav-item"} onClick={() => setActiveDashTab("study")}><BookOpen/><span>Study</span></button><button className={activeDashTab === "account" ? "nav-item active" : "nav-item"} onClick={() => setActiveDashTab("account")}><UserRound/><span>Account</span></button></nav>}
         {accountRole === "master_admin" && <div className="login-card" style={{ marginTop: 24, width: "min(100%, 900px)" }}>
           <div className="eyebrow">ADMIN TOOLS</div>
           <h2 style={{ marginTop: 8 }}>Student Management</h2>
