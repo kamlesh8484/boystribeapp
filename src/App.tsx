@@ -7,8 +7,7 @@ import {
 } from "./lib/studentAuth";
 
 type Language = "EN" | "MR" | "HI";
-type Screen = "home" | "login";
-
+type Screen = "home" | "login" | "forgot" | "reset";
 const copy = {
   EN: {
     tagline: "Learn together. Grow together.",
