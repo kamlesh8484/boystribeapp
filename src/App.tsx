@@ -240,18 +240,40 @@ export default function App() {
 
 
   async function saveSettingsPatch(patch: Partial<Preferences>) {
-    if (!supabase) { setNotice("Authentication configuration is missing."); return; }
-    if (settingsSaving) return;
+    if (!supabase) { setNotice("Authentication configuration is missing."); return false; }
+    if (settingsSaving) { setNotice("Please wait for the current setting to finish saving."); return false; }
+    setSettingsSaving(true);
+    try {
+      const { data: authData, error: authError } = await supabase.auth.getUser();
+      if (authError || !authData.user) { setNotice("Your session expired. Please sign in again."); return false; }
+      const { data, error } = await supabase.from("student_profiles").update(patch).eq("id", authData.user.id).select("id").maybeSingle();
+      if (error) { setNotice("Could not save this setting: " + error.message); return false; }
+      if (!data) { setNotice("No profile row was updated. Check your account access and try again."); return false; }
+      setPreferences(current => ({ ...current, ...patch }));
+      setNotice("Setting saved successfully.");
+      return true;
+    } catch (error) {
+      setNotice(error instanceof Error ? "Save failed: " + error.message : "A network error occurred while saving. Please try again.");
+      return false;
+    } finally {
+      setSettingsSaving(false);
+    }
+  }
+
+  async function saveLanguageChoice(nextLanguage: Language) {
+    if (!supabase || settingsSaving) { setNotice(settingsSaving ? "Please wait for the current setting to finish saving." : "Authentication configuration is missing."); return; }
     setSettingsSaving(true);
     try {
       const { data: authData, error: authError } = await supabase.auth.getUser();
       if (authError || !authData.user) { setNotice("Your session expired. Please sign in again."); return; }
-      const { error } = await supabase.from("student_profiles").update(patch).eq("id", authData.user.id);
-      if (error) { setNotice("Could not save this setting. Please try again."); return; }
-      setPreferences(current => ({ ...current, ...patch }));
-      setNotice("Setting saved successfully.");
-    } catch {
-      setNotice("A network error occurred while saving. Please try again.");
+      const { data, error } = await supabase.from("student_profiles").update({ preferred_language: nextLanguage.toLowerCase() }).eq("id", authData.user.id).select("id").maybeSingle();
+      if (error) { setNotice("Could not save language: " + error.message); return; }
+      if (!data) { setNotice("No profile row was updated. Check your account access and try again."); return; }
+      setLanguage(nextLanguage);
+      setStudentProfile(current => current ? { ...current, preferred_language: nextLanguage.toLowerCase() } : current);
+      setNotice("Language saved successfully.");
+    } catch (error) {
+      setNotice(error instanceof Error ? "Save failed: " + error.message : "A network error occurred while saving language.");
     } finally {
       setSettingsSaving(false);
     }
@@ -319,7 +341,7 @@ export default function App() {
   }
 
   return (
-    <main className="app-shell" data-appearance={preferences.appearance_preference}>
+    <main className="app-shell">
       <header className="topbar">
         <button className="brand" onClick={() => { setScreen("home"); setNotice(""); }} aria-label="BOYSTRIBE home">
           <span className="brand-mark">B</span><span>BOYSTRIBE</span>
@@ -370,10 +392,10 @@ export default function App() {
               <div className="student-home-tile informational"><span className="tile-icon"><ShieldCheck/></span><strong>Student Support</strong><small>Helpful information and safe access</small><span className="tile-link">Coming in a future update</span></div>
               <div className="student-home-tile informational"><span className="tile-icon"><GraduationCap/></span><strong>Academic Overview</strong><small>Attendance, exams and events</small><span className="tile-link">Coming in a future update</span></div>
             </div>
-          </div> : activeDashTab === "settings" ? <div className="student-settings-page"><div className="student-settings-heading"><div><div className="eyebrow">PREFERENCES</div><h2>Settings</h2><p className="login-intro">Customize your BOYSTRIBE student space.</p></div><div className="student-welcome-mark"><SlidersHorizontal size={28}/></div></div><section className="settings-group"><div className="settings-group-title"><Languages size={19}/><div><strong>Language</strong><small>Choose your preferred interface language</small></div></div><div className="settings-language-options">{(["EN","MR","HI"] as Language[]).map((lang) => <button key={lang} className={language === lang ? "settings-language active" : "settings-language"} onClick={() => setLanguage(lang)}>{lang === "EN" ? "English" : lang === "MR" ? "मराठी" : "हिन्दी"}<span>{language === lang ? "Selected" : "Select"}</span></button>)}</div></section><section className="settings-group"><div className="settings-group-title"><ShieldCheck size={19}/><div><strong>Account & Security</strong><small>Keep your student account protected</small></div></div><button className="settings-row-action" onClick={() => setActiveDashTab("account")}><span><strong>Profile and password</strong><small>View account details or change your password</small></span><ArrowRight size={18}/></button></section><section className="settings-group"><div className="settings-group-title"><UserRound size={19}/><div><strong>Bio & Personal Details</strong><small>Add a short introduction to your student profile</small></div></div><label htmlFor="student-bio">About me / Bio</label><textarea id="student-bio" rows={4} maxLength={300} value={preferences.bio} placeholder="Write a little about yourself (max 300 characters)" onChange={(e) => setPreferences(p => ({ ...p, bio: e.target.value }))} /><div style={{display:"flex",justifyContent:"space-between",gap:12,alignItems:"center",marginTop:10}}><small>{preferences.bio.length}/300 characters</small><button className="primary" type="button" disabled={settingsSaving} onClick={() => saveSettingsPatch({ bio: preferences.bio })}>{settingsSaving ? "Saving..." : "Save Bio"}</button></div></section>
-<section className="settings-group"><div className="settings-group-title"><SlidersHorizontal size={19}/><div><strong>Appearance</strong><small>Choose how BOYSTRIBE looks on your device</small></div></div><div className="settings-language-options">{(["system","dark","light"] as const).map(v => <button key={v} className={preferences.appearance_preference===v ? "settings-language active" : "settings-language"} onClick={() => saveSettingsPatch({appearance_preference:v})}>{v==="system"?"System default":v==="dark"?"Dark mode":"Light mode"}<span>{preferences.appearance_preference===v?"Selected":"Choose"}</span></button>)}</div></section>
-<section className="settings-group"><div className="settings-group-title"><ShieldCheck size={19}/><div><strong>Privacy</strong><small>Control who can view your profile</small></div></div><select value={preferences.profile_visibility} onChange={(e) => saveSettingsPatch({profile_visibility:e.target.value as Preferences["profile_visibility"]})}><option value="public">Public</option><option value="students">Only BOYSTRIBE students</option><option value="private">Private</option></select></section>
-<section className="settings-group"><div className="settings-group-title"><Bell size={19}/><div><strong>Notification Preferences</strong><small>Choose the alerts you want to receive (preferences saved; live alerts connect later)</small></div></div>{(["notices","study","stay","email"] as const).map(k => <label key={k} style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,padding:"10px 0"}}>{k==="notices"?"Notices & announcements":k==="study"?"Study material updates":k==="stay"?"Stay & hostel updates":"Email notifications"}<input type="checkbox" checked={preferences.notification_preferences[k]} onChange={(e) => saveSettingsPatch({notification_preferences:{...preferences.notification_preferences,[k]:e.target.checked}})} /></label>)}</section>
+          </div> : activeDashTab === "settings" ? <div className="student-settings-page"><div className="student-settings-heading"><div><div className="eyebrow">PREFERENCES</div><h2>Settings</h2><p className="login-intro">Customize your BOYSTRIBE student space.</p></div><div className="student-welcome-mark"><SlidersHorizontal size={28}/></div></div><section className="settings-group"><div className="settings-group-title"><Languages size={19}/><div><strong>Language</strong><small>Choose your preferred interface language</small></div></div><div className="settings-language-options">{(["EN","MR","HI"] as Language[]).map((lang) => <button key={lang} className={language === lang ? "settings-language active" : "settings-language"} onClick={() => saveLanguageChoice(lang)} disabled={settingsSaving}>{lang === "EN" ? "English" : lang === "MR" ? "मराठी" : "हिन्दी"}<span>{language === lang ? "Selected" : "Select"}</span></button>)}</div></section><section className="settings-group"><div className="settings-group-title"><ShieldCheck size={19}/><div><strong>Account & Security</strong><small>Keep your student account protected</small></div></div><button className="settings-row-action" onClick={() => setActiveDashTab("account")}><span><strong>Profile and password</strong><small>View account details or change your password</small></span><ArrowRight size={18}/></button></section><section className="settings-group"><div className="settings-group-title"><UserRound size={19}/><div><strong>Bio & Personal Details</strong><small>Add a short introduction to your student profile</small></div></div><label htmlFor="student-bio">About me / Bio</label><textarea id="student-bio" rows={4} maxLength={300} value={preferences.bio} placeholder="Write a little about yourself (max 300 characters)" onChange={(e) => setPreferences(p => ({ ...p, bio: e.target.value }))} /><div style={{display:"flex",justifyContent:"space-between",gap:12,alignItems:"center",marginTop:10}}><small>{preferences.bio.length}/300 characters</small><button className="primary" type="button" disabled={settingsSaving} onClick={() => saveSettingsPatch({ bio: preferences.bio })}>{settingsSaving ? "Saving..." : "Save Bio"}</button></div></section>
+
+<section className="settings-group"><div className="settings-group-title"><ShieldCheck size={19}/><div><strong>Privacy</strong><small>Control who can view your profile</small></div></div><select value={preferences.profile_visibility} onChange={(e) => saveSettingsPatch({profile_visibility:e.target.value as Preferences["profile_visibility"]})} disabled={settingsSaving}><option value="public">Public</option><option value="students">Only BOYSTRIBE students</option><option value="private">Private</option></select></section>
+<section className="settings-group"><div className="settings-group-title"><Bell size={19}/><div><strong>Notification Preferences</strong><small>Choose the alerts you want to receive (preferences saved; live alerts connect later)</small></div></div>{(["notices","study","stay","email"] as const).map(k => <label key={k} style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,padding:"10px 0"}}>{k==="notices"?"Notices & announcements":k==="study"?"Study material updates":k==="stay"?"Stay & hostel updates":"Email notifications"}<input type="checkbox" checked={preferences.notification_preferences[k]} onChange={(e) => saveSettingsPatch({notification_preferences:{...preferences.notification_preferences,[k]:e.target.checked}})} disabled={settingsSaving} /></label>)}</section>
 <section className="settings-group"><div className="settings-group-title"><ShieldCheck size={19}/><div><strong>Account & Security</strong><small>Account tools and protection</small></div></div><button className="settings-row-action" onClick={() => setActiveDashTab("account")}><span><strong>My Profile / Change Password</strong><small>Edit account info or change password</small></span><ArrowRight size={18}/></button><button className="settings-row-action" style={{marginTop:10}} onClick={async () => { if(supabase) await supabase.auth.signOut(); setAccountRole(null);setAccountName("");setStudentId("");setPassword("");setScreen("home");setNotice(""); }}><span><strong>Sign Out</strong><small>Sign out securely from this device</small></span><ArrowRight size={18}/></button></section>
 <section className="settings-group"><div className="settings-group-title"><ShieldCheck size={19}/><div><strong>Delete Account</strong><small>Send a request to the BOYSTRIBE administrator</small></div></div><p className="settings-info-note">Your account will not be deleted on request. The admin must approve it; deletion is intended to happen immediately after approval.</p><label htmlFor="deletion-reason">Reason (optional)</label><textarea id="deletion-reason" rows={3} maxLength={500} value={deletionReason} onChange={(e)=>setDeletionReason(e.target.value)} placeholder="Tell us why you want to delete your account" />{deletionRequestStatus && <p className="login-notice" role="status">{deletionRequestStatus}</p>}<button className="secondary" type="button" disabled={deletionRequestLoading} onClick={submitAccountDeletionRequest} style={{marginTop:12}}>{deletionRequestLoading?"Sending request...":"Request Account Deletion"}</button></section></div> : <div className="login-card student-module-card" style={{ marginTop: 24, width: "100%" }}><div className="eyebrow">BOYSTRIBE STUDENT SPACE</div><h2 style={{marginTop:8}}>{activeDashTab === "notices" ? "Student Notices" : activeDashTab === "stay" ? "Stay & Accommodation" : "Learning Resources"}</h2><p className="login-intro">{activeDashTab === "notices" ? "College updates, important announcements, and student notices will be organized here." : activeDashTab === "stay" ? "Explore student accommodation, hostel and PG information, and roommate resources here." : "Access study materials, learning resources, and academic support here."}</p><div className="module-status"><ShieldCheck size={17}/> This section is ready for its live data connection.</div></div>}
           </div>
