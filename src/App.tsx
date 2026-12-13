@@ -303,7 +303,7 @@ export default function App() {
           <button className="primary login-submit" type="button" onClick={async () => { if (supabase) await supabase.auth.signOut(); setAccountRole(null); setAccountName(""); setStudentId(""); setPassword(""); setScreen("home"); setNotice(""); }}>Sign out<ArrowRight size={18} /></button>
         </div>
 
-        {accountRole === "student" && {activeDashTab === "account" ? <div className="login-card" style={{ marginTop: 24, width: "min(100%, 900px)", textAlign: "left" }}>
+        {accountRole === "student" && (activeDashTab === "account" ? <div className="login-card" style={{ marginTop: 24, width: "min(100%, 900px)", textAlign: "left" }}>
           <div className="eyebrow">MY ACCOUNT</div>
           <h2 style={{ marginTop: 8 }}>My Profile</h2>
           {profileLoading ? <p className="login-notice">Loading your profile...</p> : studentProfile ? <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 14, margin: "18px 0" }}>
