@@ -1,13 +1,15 @@
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, BookOpen, GraduationCap, Languages, ShieldCheck, Users } from "lucide-react";
 import {
   signInWithStudentId,
   sendPasswordResetEmail,
   updateStudentPassword,
 } from "./lib/studentAuth";
+import { supabase } from "./lib/supabase";
 
 type Language = "EN" | "MR" | "HI";
 type Screen = "home" | "login" | "forgot" | "reset";
+
 const copy = {
   EN: {
     tagline: "Learn together. Grow together.",
@@ -52,7 +54,43 @@ export default function App() {
   const [resetEmail, setResetEmail] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [notice, setNotice] = useState("");
   const t = copy[language];
+
+  useEffect(() => {
+    async function handleRecoveryLink() {
+      const hash = window.location.hash;
+      const params = new URLSearchParams(hash.replace(/^#/, ""));
+      if (params.get("type") !== "recovery") return;
+
+      const accessToken = params.get("access_token");
+      const refreshToken = params.get("refresh_token");
+
+      if (!accessToken || !refreshToken || !supabase) {
+        setScreen("reset");
+        setNotice("The recovery link is invalid or expired. Please request a new password reset email.");
+        return;
+      }
+
+      const { error } = await supabase.auth.setSession({
+        access_token: accessToken,
+        refresh_token: refreshToken,
+      });
+
+      window.history.replaceState({}, document.title, window.location.pathname + window.location.search);
+
+      if (error) {
+        setScreen("reset");
+        setNotice("The recovery link is invalid or expired. Please request a new password reset email.");
+        return;
+      }
+
+      setScreen("reset");
+      setNotice("Verify your recovery link, then choose a new password.");
+    }
+
+    void handleRecoveryLink();
+  }, []);
 
   async function handleLogin(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -64,48 +102,40 @@ export default function App() {
     const result = await signInWithStudentId(studentId, password);
     setNotice(result.message);
   }
-async function handleForgotPassword(event: FormEvent<HTMLFormElement>) {
-  event.preventDefault();
 
-  if (!resetEmail.trim()) {
-    setNotice("Please enter your email address.");
-    return;
+  async function handleForgotPassword(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!resetEmail.trim()) {
+      setNotice("Please enter your email address.");
+      return;
+    }
+    setNotice("Sending password reset email...");
+    const result = await sendPasswordResetEmail(resetEmail);
+    setNotice(result.message);
   }
 
-  setNotice("Sending password reset email...");
-
-  const result = await sendPasswordResetEmail(resetEmail);
-  setNotice(result.message);
-
-  if (result.ok) {
-    setScreen("login");
+  async function handleResetPassword(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (newPassword.length < 6) {
+      setNotice("Password must be at least 6 characters.");
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setNotice("Passwords do not match.");
+      return;
+    }
+    setNotice("Updating password...");
+    const result = await updateStudentPassword(newPassword);
+    setNotice(result.message);
+    if (result.ok) {
+      setNewPassword("");
+      setConfirmPassword("");
+      setPassword("");
+      setScreen("login");
+      setNotice("Password updated successfully. Please sign in with your new password.");
+    }
   }
-}
 
-async function handleResetPassword(event: FormEvent<HTMLFormElement>) {
-  event.preventDefault();
-
-  if (newPassword.length < 6) {
-    setNotice("Password must be at least 6 characters.");
-    return;
-  }
-
-  if (newPassword !== confirmPassword) {
-    setNotice("Passwords do not match.");
-    return;
-  }
-
-  setNotice("Updating password...");
-
-  const result = await updateStudentPassword(newPassword);
-  setNotice(result.message);
-
-  if (result.ok) {
-    setNewPassword("");
-    setConfirmPassword("");
-    setScreen("login");
-  }
-}
   return (
     <main className="app-shell">
       <header className="topbar">
@@ -135,8 +165,42 @@ async function handleResetPassword(event: FormEvent<HTMLFormElement>) {
               <input id="student-password" type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder={t.enterPassword} />
               <button className="primary login-submit" type="submit">{t.signIn}<ArrowRight size={18} /></button>
             </form>
+            <button type="button" className="back-link" onClick={() => { setScreen("forgot"); setNotice(""); }}>Forgot password?</button>
             {notice && <p className="login-notice" role="status">{notice}</p>}
             <div className="login-safety"><ShieldCheck size={16} /> {t.demoNotice}</div>
+          </div>
+        </section>
+      ) : screen === "forgot" ? (
+        <section className="login-section">
+          <button className="back-link" onClick={() => { setScreen("login"); setNotice(""); }}><ArrowLeft size={16} /> Back to sign in</button>
+          <div className="login-card">
+            <div className="login-mark"><ShieldCheck size={34} /></div>
+            <div className="eyebrow">BOYSTRIBE ACCOUNT</div>
+            <h1>Reset your password</h1>
+            <p className="login-intro">Enter the email address connected to your student account. We will send you a recovery link.</p>
+            <form onSubmit={handleForgotPassword}>
+              <label htmlFor="reset-email">Email address</label>
+              <input id="reset-email" type="email" autoComplete="email" required value={resetEmail} onChange={(event) => setResetEmail(event.target.value)} placeholder="Enter your email address" />
+              <button className="primary login-submit" type="submit">Send recovery link<ArrowRight size={18} /></button>
+            </form>
+            {notice && <p className="login-notice" role="status">{notice}</p>}
+          </div>
+        </section>
+      ) : screen === "reset" ? (
+        <section className="login-section">
+          <div className="login-card">
+            <div className="login-mark"><ShieldCheck size={34} /></div>
+            <div className="eyebrow">BOYSTRIBE ACCOUNT</div>
+            <h1>Choose a new password</h1>
+            <p className="login-intro">Enter your new password below.</p>
+            <form onSubmit={handleResetPassword}>
+              <label htmlFor="new-password">New password</label>
+              <input id="new-password" type="password" autoComplete="new-password" required minLength={6} value={newPassword} onChange={(event) => setNewPassword(event.target.value)} placeholder="At least 6 characters" />
+              <label htmlFor="confirm-password">Confirm new password</label>
+              <input id="confirm-password" type="password" autoComplete="new-password" required minLength={6} value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} placeholder="Re-enter new password" />
+              <button className="primary login-submit" type="submit">Update password<ArrowRight size={18} /></button>
+            </form>
+            {notice && <p className="login-notice" role="status">{notice}</p>}
           </div>
         </section>
       ) : (
