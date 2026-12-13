@@ -8,40 +8,40 @@ import {
 import { supabase } from "./lib/supabase";
 
 type Language = "EN" | "MR" | "HI";
-type Screen = "home" | "login" | "forgot" | "reset";
+type Screen = "home" | "login" | "forgot" | "reset" | "dashboard";
 
 const copy = {
   EN: {
     tagline: "Learn together. Grow together.",
     intro: "Your student community, your space to learn, connect, and move forward.",
-    login: "Student Login", explore: "Explore BOYSTRIBE", community: "A community built for students",
+    login: "Login", explore: "Explore BOYSTRIBE", community: "A community built for students",
     learning: "Learning resources", connect: "Connect with your tribe", secure: "A safer student space",
     note: "Foundation preview — authentication and student features will be added in upcoming phases.",
-    studentId: "Student ID", password: "Password", enterId: "Enter your Student ID", enterPassword: "Enter your password",
-    signIn: "Sign in", back: "Back to home", loginTitle: "Welcome back, student", loginIntro: "Sign in to your BOYSTRIBE space.",
-    demoNotice: "Secure Student ID authentication is being prepared; the server function is not deployed yet.",
+    studentId: "Login ID", password: "Password", enterId: "Enter your Login ID", enterPassword: "Enter your password",
+    signIn: "Sign in", back: "Back to home", loginTitle: "Welcome back", loginIntro: "Sign in to your BOYSTRIBE account.",
+    demoNotice: "Secure sign-in. Your dashboard opens according to your assigned account role.",
     required: "Please enter your Student ID and password."
   },
   MR: {
     tagline: "एकत्र शिका. एकत्र प्रगती करा.",
     intro: "शिकण्यासाठी, जोडण्यासाठी आणि पुढे जाण्यासाठी विद्यार्थ्यांचे आपले व्यासपीठ.",
-    login: "विद्यार्थी लॉगिन", explore: "BOYSTRIBE पाहा", community: "विद्यार्थ्यांसाठी समुदाय",
+    login: "लॉगिन", explore: "BOYSTRIBE पाहा", community: "विद्यार्थ्यांसाठी समुदाय",
     learning: "अभ्यास साहित्य", connect: "आपल्या मित्रांशी जोडा", secure: "सुरक्षित विद्यार्थी व्यासपीठ",
     note: "प्रारंभिक preview — लॉगिन आणि विद्यार्थी सुविधा पुढील टप्प्यांत जोडल्या जातील.",
-    studentId: "विद्यार्थी ID", password: "पासवर्ड", enterId: "विद्यार्थी ID टाका", enterPassword: "पासवर्ड टाका",
+    studentId: "Login ID", password: "पासवर्ड", enterId: "Login ID टाका", enterPassword: "पासवर्ड टाका",
     signIn: "लॉगिन करा", back: "मुख्य पृष्ठावर परत", loginTitle: "पुन्हा स्वागत आहे", loginIntro: "आपल्या BOYSTRIBE खात्यात लॉगिन करा.",
-    demoNotice: "सुरक्षित विद्यार्थी लॉगिन तयार होत आहे; server function अजून deploy केलेले नाही.",
+    demoNotice: "सुरक्षित लॉगिन. तुमच्या खात्याच्या भूमिकेनुसार dashboard उघडेल.",
     required: "कृपया विद्यार्थी ID आणि पासवर्ड टाका."
   },
   HI: {
     tagline: "साथ सीखें. साथ बढ़ें.",
     intro: "सीखने, जुड़ने और आगे बढ़ने के लिए छात्रों का अपना मंच.",
-    login: "स्टूडेंट लॉगिन", explore: "BOYSTRIBE देखें", community: "छात्रों के लिए समुदाय",
+    login: "लॉगिन", explore: "BOYSTRIBE देखें", community: "छात्रों के लिए समुदाय",
     learning: "अध्ययन सामग्री", connect: "अपने साथियों से जुड़ें", secure: "सुरक्षित छात्र मंच",
     note: "प्रारंभिक preview — लॉगिन और छात्र सुविधाएँ अगले चरणों में जोड़ी जाएँगी.",
-    studentId: "स्टूडेंट ID", password: "पासवर्ड", enterId: "अपनी स्टूडेंट ID डालें", enterPassword: "अपना पासवर्ड डालें",
+    studentId: "Login ID", password: "पासवर्ड", enterId: "अपनी Login ID डालें", enterPassword: "अपना पासवर्ड डालें",
     signIn: "साइन इन", back: "होम पर वापस", loginTitle: "फिर से स्वागत है", loginIntro: "अपने BOYSTRIBE स्पेस में साइन इन करें.",
-    demoNotice: "सुरक्षित स्टूडेंट लॉगिन तैयार हो रहा है; server function अभी deploy नहीं हुआ है.",
+    demoNotice: "सुरक्षित लॉगिन. आपके account role के अनुसार dashboard खुलेगा.",
     required: "कृपया स्टूडेंट ID और पासवर्ड दर्ज करें."
   },
 };
@@ -50,6 +50,8 @@ export default function App() {
   const [language, setLanguage] = useState<Language>("EN");
   const [screen, setScreen] = useState<Screen>("home");
   const [studentId, setStudentId] = useState("");
+  const [accountRole, setAccountRole] = useState<"student" | "master_admin" | null>(null);
+  const [accountName, setAccountName] = useState("");
   const [password, setPassword] = useState("");
   const [resetEmail, setResetEmail] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -98,9 +100,18 @@ export default function App() {
       setNotice(t.required);
       return;
     }
-    setNotice(t.demoNotice);
+    setNotice('Signing in securely...');
     const result = await signInWithStudentId(studentId, password);
-    setNotice(result.message);
+    if (!result.ok) { setNotice(result.message); return; }
+    if (!supabase) { setNotice('Authentication configuration is missing.'); return; }
+    const { data: authData, error: authError } = await supabase.auth.getUser();
+    if (authError || !authData.user) { setNotice('Could not verify your account. Please sign in again.'); return; }
+    const { data: profile, error: profileError } = await supabase.from('student_profiles').select('role, full_name').eq('id', authData.user.id).maybeSingle();
+    if (profileError || !profile || (profile.role !== 'student' && profile.role !== 'master_admin')) { await supabase.auth.signOut(); setNotice('Your account role is not configured. Please contact the administrator.'); return; }
+    setAccountRole(profile.role);
+    setAccountName(profile.full_name ?? '');
+    setNotice('');
+    setScreen('dashboard');
   }
 
   async function handleForgotPassword(event: FormEvent<HTMLFormElement>) {
@@ -150,19 +161,28 @@ export default function App() {
         </div>
       </header>
 
-      {screen === "login" ? (
+      {screen === "dashboard" ? (
+        <section className="login-section"><div className="login-card">
+          <div className="login-mark">{accountRole === "master_admin" ? <ShieldCheck size={34} /> : <GraduationCap size={34} />}</div>
+          <div className="eyebrow">{accountRole === "master_admin" ? "BOYSTRIBE ADMIN PORTAL" : "BOYSTRIBE STUDENT PORTAL"}</div>
+          <h1>{accountRole === "master_admin" ? "Admin Dashboard" : "Student Dashboard"}</h1>
+          <p className="login-intro">Welcome{accountName ? ", " + accountName : ""}. You are signed in to your {accountRole === "master_admin" ? "administrator" : "student"} account.</p>
+          <div className="login-safety"><ShieldCheck size={16} /> Access is controlled by the role assigned securely in Supabase.</div>
+          <button className="primary login-submit" type="button" onClick={async () => { if (supabase) await supabase.auth.signOut(); setAccountRole(null); setAccountName(""); setStudentId(""); setPassword(""); setScreen("home"); setNotice(""); }}>Sign out<ArrowRight size={18} /></button>
+        </div></section>
+      ) : screen === "login" ? (
         <section className="login-section">
           <button className="back-link" onClick={() => { setScreen("home"); setNotice(""); }}><ArrowLeft size={16} /> {t.back}</button>
           <div className="login-card">
             <div className="login-mark"><GraduationCap size={34} /></div>
-            <div className="eyebrow">BOYSTRIBE STUDENT PORTAL</div>
+            <div className="eyebrow">BOYSTRIBE SECURE PORTAL</div>
             <h1>{t.loginTitle}</h1>
             <p className="login-intro">{t.loginIntro}</p>
             <form onSubmit={handleLogin}>
-              <label htmlFor="student-id">{t.studentId}</label>
-              <input id="student-id" autoComplete="username" value={studentId} onChange={(event) => setStudentId(event.target.value)} placeholder={t.enterId} />
-              <label htmlFor="student-password">{t.password}</label>
-              <input id="student-password" type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder={t.enterPassword} />
+              <label htmlFor="login-id">{t.studentId}</label>
+              <input id="login-id" autoComplete="username" value={studentId} onChange={(event) => setStudentId(event.target.value)} placeholder={t.enterId} />
+              <label htmlFor="login-password">{t.password}</label>
+              <input id="login-password" type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder={t.enterPassword} />
               <button className="primary login-submit" type="submit">{t.signIn}<ArrowRight size={18} /></button>
             </form>
             <button type="button" className="back-link" onClick={() => { setScreen("forgot"); setNotice(""); }}>Forgot password?</button>
