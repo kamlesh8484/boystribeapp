@@ -74,7 +74,7 @@ export default function App() {
   const [studentPasswordTarget, setStudentPasswordTarget] = useState("");
   const [adminNewPassword, setAdminNewPassword] = useState("");
   const [studentActionLoading, setStudentActionLoading] = useState("");
-  const [studentProfile, setStudentProfile] = useState<{student_id:string; full_name:string|null; email:string|null; preferred_language:string; created_at:string}|null>(null);
+  const [studentProfile, setStudentProfile] = useState<{student_id:string; full_name:string|null; email:string|null; preferred_language:string; created_at:string}|null>(null);\n  const [currentAuthUserId, setCurrentAuthUserId] = useState("");
   const [profileLoading, setProfileLoading] = useState(false);
   const [selfNewPassword, setSelfNewPassword] = useState("");
   const [selfConfirmPassword, setSelfConfirmPassword] = useState("");
@@ -173,7 +173,7 @@ export default function App() {
         if (active) { setNotice("Could not load your account profile. Please sign in again."); setProfileLoading(false); }
         return;
       }
-      const { data, error } = await client.from("student_profiles").select("student_id, full_name, email, preferred_language, created_at").eq("id", authData.user.id).maybeSingle();
+      setCurrentAuthUserId(authData.user.id);\n      const { data, error } = await client.from("student_profiles").select("student_id, full_name, email, preferred_language, created_at").eq("id", authData.user.id).maybeSingle();
       if (!active) return;
       if (error || !data) setNotice("Could not load your profile details.");
       else setStudentProfile(data);
@@ -481,7 +481,7 @@ export default function App() {
               <p className="login-intro" style={{ margin: "6px 0" }}>{item.listing_type.replace("_", " ")} · Deposit ₹{item.deposit.toLocaleString("en-IN")} · {item.available_beds} bed(s) available</p>
               {item.description && <p style={{ whiteSpace: "pre-wrap" }}>{item.description}</p>}
               <div style={{ display: "flex", flexWrap: "wrap", gap: 8, fontSize: 13, margin: "8px 0" }}>{item.no_broker && <span>✓ No Broker</span>}{item.food_available && <span>✓ Food</span>}{item.wifi_available && <span>✓ Wi-Fi</span>}</div>
-              {item.owner_id !== studentProfile?.student_id && <div style={{ display: "grid", gridTemplateColumns: "1fr auto", gap: 8, marginTop: 12 }}><input aria-label="Message to listing owner" value={stayRequestMessages[item.id] ?? ""} onChange={(e) => setStayRequestMessages((prev) => ({ ...prev, [item.id]: e.target.value }))} placeholder="Message owner (optional)" /><button type="button" className="primary" disabled={stayRequesting === item.id} onClick={() => handleStayRequest(item.id)}>{stayRequesting === item.id ? "Sending..." : "Request to Join"}</button></div>}
+              {item.owner_id !== currentAuthUserId && <div style={{ display: "grid", gridTemplateColumns: "1fr auto", gap: 8, marginTop: 12 }}><input aria-label="Message to listing owner" value={stayRequestMessages[item.id] ?? ""} onChange={(e) => setStayRequestMessages((prev) => ({ ...prev, [item.id]: e.target.value }))} placeholder="Message owner (optional)" /><button type="button" className="primary" disabled={stayRequesting === item.id} onClick={() => handleStayRequest(item.id)}>{stayRequesting === item.id ? "Sending..." : "Request to Join"}</button></div>}
               <p className="login-intro" style={{ fontSize: 12, marginTop: 8 }}>Contact: {item.contact_phone} · Verify the room in person before paying deposit.</p>
             </article>)}</div>; })()}
           </>}
