@@ -218,3 +218,16 @@ table td{color:rgba(232,230,221,.86)}
 .app-shell[data-appearance="system"] .login-card h1,.app-shell[data-appearance="system"] .login-card label{color:#172033}
 
 }
+
+/* Account menu opens the unified Settings panel with a slide-in transition */
+.account-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:12px}
+.account-panel-heading h2{margin-bottom:0}
+.account-settings-menu{display:flex;align-items:center;gap:8px;padding:10px 13px;border:1px solid rgba(232,230,221,.16);border-radius:14px;background:rgba(21,41,71,.62);color:#E8E6DD;font-size:12px;font-weight:700;cursor:pointer}
+.account-settings-menu svg{flex-shrink:0}
+.account-settings-menu:hover{background:#254069}
+.student-settings-page{animation:settingsPanelSlideIn .28s ease-out both}
+.settings-password-block{margin-top:14px;padding:16px;border:1px solid rgba(232,230,221,.12);border-radius:16px;background:rgba(9,22,42,.24)}
+.settings-password-block h3{margin:0 0 8px;color:#E8E6DD;font-size:16px}
+.settings-password-block .login-intro{margin-bottom:12px}
+@keyframes settingsPanelSlideIn{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:translateX(0)}}
+@media(prefers-reduced-motion:reduce){.student-settings-page{animation:none}}
