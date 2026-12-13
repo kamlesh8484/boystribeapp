@@ -149,10 +149,10 @@ export default function App() {
         if (!active || authError || !authData.user) return;
         const { data: profile, error: profileError } = await client!
           .from("student_profiles")
-          .select("role, full_name, preferred_language")
+          .select("role, full_name, preferred_language, is_active")
           .eq("id", authData.user.id)
           .maybeSingle();
-        if (!active || profileError || !profile || (profile.role !== "student" && profile.role !== "master_admin")) return;
+        if (!active || profileError || !profile || !profile.is_active || (profile.role !== "student" && profile.role !== "master_admin")) { if (active && profile?.is_active === false) await client!.auth.signOut(); return; }
         setAccountRole(profile.role);
         setAccountName(profile.full_name ?? "");
         if (profile.preferred_language === "mr") setLanguage("MR");
@@ -223,8 +223,8 @@ export default function App() {
     if (!supabase) { setNotice('Authentication configuration is missing.'); return; }
     const { data: authData, error: authError } = await supabase.auth.getUser();
     if (authError || !authData.user) { setNotice('Could not verify your account. Please sign in again.'); return; }
-    const { data: profile, error: profileError } = await supabase.from('student_profiles').select('role, full_name').eq('id', authData.user.id).maybeSingle();
-    if (profileError || !profile || (profile.role !== 'student' && profile.role !== 'master_admin')) { await supabase.auth.signOut(); setNotice('Your account role is not configured. Please contact the administrator.'); return; }
+    const { data: profile, error: profileError } = await supabase.from('student_profiles').select('role, full_name, is_active').eq('id', authData.user.id).maybeSingle();
+    if (profileError || !profile || !profile.is_active || (profile.role !== 'student' && profile.role !== 'master_admin')) { await supabase.auth.signOut(); setNotice(profile?.is_active === false ? 'This account is inactive. Please contact the administrator.' : 'Your account role is not configured. Please contact the administrator.'); return; }
     setAccountRole(profile.role);
     setAccountName(profile.full_name ?? '');
     setNotice('');
