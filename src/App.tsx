@@ -57,7 +57,7 @@ export default function App() {
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [notice, setNotice] = useState("");
-  const [adminStudents, setAdminStudents] = useState<Array<{id:string; student_id:string; full_name:string|null; role:string; preferred_language:string; created_at:string}>>([]);
+  const [adminStudents, setAdminStudents] = useState<Array<{id:string; student_id:string; full_name:string|null; role:string; preferred_language:string; created_at:string; is_active:boolean}>>([]);
   const [studentsLoading, setStudentsLoading] = useState(false);
   const [studentsError, setStudentsError] = useState("");
   const [newStudentName, setNewStudentName] = useState("");
@@ -66,6 +66,13 @@ export default function App() {
   const [newStudentPassword, setNewStudentPassword] = useState("");
   const [newStudentLanguage, setNewStudentLanguage] = useState("en");
   const [creatingStudent, setCreatingStudent] = useState(false);
+  const [editingStudentId, setEditingStudentId] = useState("");
+  const [editStudentName, setEditStudentName] = useState("");
+  const [editStudentLoginId, setEditStudentLoginId] = useState("");
+  const [editStudentLanguage, setEditStudentLanguage] = useState("en");
+  const [studentPasswordTarget, setStudentPasswordTarget] = useState("");
+  const [adminNewPassword, setAdminNewPassword] = useState("");
+  const [studentActionLoading, setStudentActionLoading] = useState("");
   const t = copy[language];
 
   useEffect(() => {
@@ -109,7 +116,7 @@ export default function App() {
     setStudentsLoading(true);
     setStudentsError("");
     supabase.from("student_profiles")
-      .select("id, student_id, full_name, role, preferred_language, created_at")
+      .select("id, student_id, full_name, role, preferred_language, created_at, is_active")
       .order("created_at", { ascending: false })
       .then(({ data, error }) => {
         if (!active) return;
@@ -157,14 +164,48 @@ export default function App() {
     setNewStudentId("");
     setNewStudentEmail("");
     setNewStudentPassword("");
-    const { data: updated, error: loadError } = await supabase.from("student_profiles").select("id, student_id, full_name, role, preferred_language, created_at").order("created_at", { ascending: false });
+    const { data: updated, error: loadError } = await supabase.from("student_profiles").select("id, student_id, full_name, role, preferred_language, created_at, is_active").order("created_at", { ascending: false });
     if (loadError) setStudentsError("Student created, but refreshing the list failed.");
     else setAdminStudents(updated ?? []);
     setNotice("Student account created successfully.");
     setCreatingStudent(false);
   }
 
-  async function handleForgotPassword(event: FormEvent<HTMLFormElement>) {
+ 
+  async function runStudentAdminAction(action: string, student: { id: string }, extra: Record<string, unknown> = {}) {
+    if (!supabase) { setStudentsError("Authentication configuration is missing."); return false; }
+    setStudentActionLoading(student.id);
+    setStudentsError("");
+    const { data, error } = await supabase.functions.invoke("student-auth", { body: { action, target_id: student.id, ...extra } });
+    if (error || !data?.ok) {
+      setStudentsError(data?.message ?? "Could not complete the student account action.");
+      setStudentActionLoading("");
+      return false;
+    }
+    const { data: updated, error: loadError } = await supabase.from("student_profiles").select("id, student_id, full_name, role, preferred_language, created_at, is_active").order("created_at", { ascending: false });
+    if (loadError) setStudentsError("Action completed, but refreshing the student list failed.");
+    else setAdminStudents(updated ?? []);
+    setNotice(data.message ?? "Student account updated.");
+    setStudentActionLoading("");
+    return true;
+  }
+
+  async function handleEditStudent(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const ok = await runStudentAdminAction("update_student", { id: editingStudentId }, { full_name: editStudentName, student_id: editStudentLoginId, preferred_language: editStudentLanguage });
+    if (ok) setEditingStudentId("");
+  }
+
+  async function handleAdminPasswordChange(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const ok = await runStudentAdminAction("change_student_password", { id: studentPasswordTarget }, { password: adminNewPassword });
+    if (ok) { setStudentPasswordTarget(""); setAdminNewPassword(""); }
+  }
+
+  async function handleStudentStatus(student: { id: string }, isActive: boolean) {
+    await runStudentAdminAction("set_student_active", student, { is_active: isActive });
+  }
+\n  async function handleForgotPassword(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!resetEmail.trim()) {
       setNotice("Please enter your email address.");
@@ -234,15 +275,28 @@ export default function App() {
           </form>
           {studentsError && <p className="login-notice" role="alert">{studentsError}</p>}
           {notice && <p className="login-notice" role="status">{notice}</p>}
+ 
+          {editingStudentId && <form onSubmit={handleEditStudent} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 12, margin: "16px 0", padding: 16, border: "1px solid var(--border, #ddd)", borderRadius: 12, textAlign: "left" }}>
+            <h3 style={{ gridColumn: "1 / -1", margin: 0 }}>Edit student details</h3>
+            <div><label htmlFor="edit-student-name">Full name</label><input id="edit-student-name" required maxLength={120} value={editStudentName} onChange={(event) => setEditStudentName(event.target.value)} /></div>
+            <div><label htmlFor="edit-student-login">Login ID</label><input id="edit-student-login" required maxLength={80} value={editStudentLoginId} onChange={(event) => setEditStudentLoginId(event.target.value)} /></div>
+            <div><label htmlFor="edit-student-language">Language</label><select id="edit-student-language" value={editStudentLanguage} onChange={(event) => setEditStudentLanguage(event.target.value)}><option value="en">English</option><option value="mr">Marathi</option><option value="hi">Hindi</option></select></div>
+            <div style={{ display: "flex", gap: 8, alignItems: "end" }}><button className="primary" type="submit" disabled={studentActionLoading === editingStudentId}>{studentActionLoading === editingStudentId ? "Saving..." : "Save changes"}</button><button className="secondary" type="button" onClick={() => setEditingStudentId("")}>Cancel</button></div>
+          </form>}
+          {studentPasswordTarget && <form onSubmit={handleAdminPasswordChange} style={{ display: "flex", flexWrap: "wrap", gap: 12, margin: "16px 0", padding: 16, border: "1px solid var(--border, #ddd)", borderRadius: 12, textAlign: "left" }}>
+            <div style={{ flex: "1 1 220px" }}><label htmlFor="admin-student-new-password">New password (8+ chars)</label><input id="admin-student-new-password" type="password" required minLength={8} maxLength={128} autoComplete="new-password" value={adminNewPassword} onChange={(event) => setAdminNewPassword(event.target.value)} /></div>
+            <button className="primary" type="submit" disabled={studentActionLoading === studentPasswordTarget}>{studentActionLoading === studentPasswordTarget ? "Updating..." : "Update password"}</button>
+            <button className="secondary" type="button" onClick={() => { setStudentPasswordTarget(""); setAdminNewPassword(""); }}>Cancel</button>
+          </form>}
           {studentsLoading ? <p className="login-notice">Loading student records...</p> : studentsError ? <p className="login-notice" role="alert">{studentsError}</p> : adminStudents.length === 0 ? <p className="login-notice">No student profiles found yet.</p> : <div style={{ overflowX: "auto" }}>
             <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left" }}>
-              <thead><tr>{["Full name", "Login ID", "Role", "Language", "Created"].map((heading) => <th key={heading} style={{ padding: "12px 8px", borderBottom: "1px solid var(--border, #ddd)" }}>{heading}</th>)}</tr></thead>
+              <thead><tr>{["Full name", "Login ID", "Role", "Language", "Status", "Created", "Actions"].map((heading) => <th key={heading} style={{ padding: "12px 8px", borderBottom: "1px solid var(--border, #ddd)" }}>{heading}</th>)}</tr></thead>
               <tbody>{adminStudents.map((student) => <tr key={student.id}>
                 <td style={{ padding: "12px 8px", borderBottom: "1px solid var(--border, #eee)" }}>{student.full_name || "—"}</td>
                 <td style={{ padding: "12px 8px", borderBottom: "1px solid var(--border, #eee)" }}>{student.student_id || "—"}</td>
                 <td style={{ padding: "12px 8px", borderBottom: "1px solid var(--border, #eee)" }}>{student.role}</td>
                 <td style={{ padding: "12px 8px", borderBottom: "1px solid var(--border, #eee)" }}>{student.preferred_language.toUpperCase()}</td>
-                <td style={{ padding: "12px 8px", borderBottom: "1px solid var(--border, #eee)" }}>{new Date(student.created_at).toLocaleDateString()}</td>
+                <td style={{ padding: "12px 8px", borderBottom: "1px solid var(--border, #eee)" }}>{student.is_active ? "Active" : "Inactive"}</td>\n                <td style={{ padding: "12px 8px", borderBottom: "1px solid var(--border, #eee)" }}>{new Date(student.created_at).toLocaleDateString()}</td>\n                <td style={{ padding: "12px 8px", borderBottom: "1px solid var(--border, #eee)", minWidth: 260 }}><div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}><button className="secondary" type="button" onClick={() => { setEditingStudentId(student.id); setEditStudentName(student.full_name ?? ""); setEditStudentLoginId(student.student_id); setEditStudentLanguage(student.preferred_language); setStudentPasswordTarget(""); }}>Edit</button><button className="secondary" type="button" onClick={() => { setStudentPasswordTarget(student.id); setAdminNewPassword(""); setEditingStudentId(""); }}>Change password</button><button className="secondary" type="button" disabled={studentActionLoading === student.id} onClick={() => handleStudentStatus(student, !student.is_active)}>{student.is_active ? "Deactivate" : "Activate"}</button></div></td>
               </tr>)}</tbody>
             </table>
           </div>}
