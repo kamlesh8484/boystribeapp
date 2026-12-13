@@ -124,6 +124,36 @@ export default function App() {
     void handleRecoveryLink();
   }, []);
 
+  // Restore the signed-in dashboard after a browser refresh; the Supabase session is persisted locally.
+  useEffect(() => {
+    const client = supabase;
+    if (!client) return;
+    const recoveryParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+    if (recoveryParams.get("type") === "recovery") return;
+
+    let active = true;
+    async function restoreSignedInScreen() {
+      const { data: sessionData, error: sessionError } = await client.auth.getSession();
+      if (sessionError || !sessionData.session) return;
+      const { data: authData, error: authError } = await client.auth.getUser();
+      if (!active || authError || !authData.user) return;
+      const { data: profile, error: profileError } = await client
+        .from("student_profiles")
+        .select("role, full_name, preferred_language")
+        .eq("id", authData.user.id)
+        .maybeSingle();
+      if (!active || profileError || !profile || (profile.role !== "student" && profile.role !== "master_admin")) return;
+      setAccountRole(profile.role);
+      setAccountName(profile.full_name ?? "");
+      if (profile.preferred_language === "mr") setLanguage("MR");
+      else if (profile.preferred_language === "hi") setLanguage("HI");
+      else setLanguage("EN");
+      setScreen("dashboard");
+    }
+    void restoreSignedInScreen();
+    return () => { active = false; };
+  }, []);
+
   useEffect(() => {
     if (screen !== "dashboard" || accountRole !== "master_admin" || !supabase) return;
     let active = true;
