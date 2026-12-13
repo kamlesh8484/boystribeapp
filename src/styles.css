@@ -561,3 +561,9 @@ body::before{background:radial-gradient(ellipse at 12% 18%,rgba(255,255,255,.62)
 .student-settings-page .settings-password-form input::placeholder,.student-settings-page textarea::placeholder{color:#685D54!important;opacity:1!important}
 .student-settings-page .settings-language{background:rgba(255,255,255,.76)!important;color:#232323!important;border-color:rgba(104,93,84,.28)!important}
 .student-settings-page .settings-language.active{background:linear-gradient(135deg,#E5DED2,#f8f4ed)!important;border-color:#A39382!important;color:#232323!important}
+
+
+/* Settings panel heading contrast fix — keep the rest of the panel unchanged */
+.student-settings-heading h2{color:#E8E6DD!important;text-shadow:0 1px 12px rgba(0,0,0,.16)}
+.student-settings-heading .login-intro{color:rgba(232,230,221,.82)!important}
+.student-settings-heading .eyebrow{color:#B6B3A4!important}
