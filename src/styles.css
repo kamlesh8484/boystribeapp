@@ -105,3 +105,21 @@
 .login-safety{display:flex;align-items:flex-start;gap:9px;color:#8e9ab2;font-size:10px;line-height:1.7;margin-top:24px;padding-top:17px;border-top:1px solid rgba(255,255,255,.07)}
 .login-safety svg{flex-shrink:0;color:#70dfb4;margin-top:1px}
 @media(max-width:480px){.login-section{padding:18px 12px 36px}.login-card{padding:27px 22px;border-radius:23px}.login-mark{width:58px;height:58px;border-radius:17px;margin-bottom:21px}.login-card h1{font-size:30px}}
+
+
+/* Minimal creative sign-in: restrained motion, clear hierarchy */
+.login-section{min-height:calc(100dvh - 100px);padding:22px 16px 36px;background:radial-gradient(ellipse at 50% 38%,rgba(101,83,205,.12),transparent 58%)}
+.login-card{width:min(100%,410px);padding:clamp(24px,5vw,34px);border-radius:22px;background:rgba(18,23,36,.92);border:1px solid rgba(170,158,255,.14);box-shadow:0 22px 60px rgba(0,0,0,.28);backdrop-filter:blur(14px)}
+.login-card:before{left:22%;right:22%;opacity:.55}
+.login-mark{width:52px;height:52px;border-radius:16px;margin-bottom:20px;background:linear-gradient(145deg,#7d70df,#48459c);box-shadow:0 7px 20px rgba(95,82,201,.2);animation:btMarkFloat 4.5s ease-in-out infinite}
+.login-card .eyebrow{font-size:9px;letter-spacing:.16em;color:#9e97df}
+.login-card h1{font-size:clamp(28px,6vw,34px);margin:9px 0 6px;letter-spacing:-.05em}
+.login-intro{font-size:12px;line-height:1.55;margin-bottom:20px;color:#98a3ba}
+.login-card label{font-size:10px;letter-spacing:.02em;margin-top:8px;color:#cbd2e4}
+.login-card input{padding:13px 14px;border-radius:11px;font-size:13px;background:#0d1320;border-color:rgba(157,169,199,.12)}
+.login-submit{margin-top:14px;padding:13px 16px!important;border-radius:11px!important;background:linear-gradient(105deg,#7770df,#5752b8)!important;box-shadow:0 7px 20px rgba(94,82,196,.2)!important}
+.login-card>.back-link{margin-top:12px;font-size:11px;color:#929db5}
+.login-safety{font-size:9px;margin-top:18px;padding-top:13px;color:#7f8aa2;border-top-color:rgba(255,255,255,.05)}
+@keyframes btMarkFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@media(prefers-reduced-motion:reduce){.login-mark{animation:none}}
+@media(max-width:480px){.login-section{padding:14px 12px 28px}.login-card{padding:24px 20px;border-radius:20px}.login-mark{width:49px;height:49px;margin-bottom:17px}.login-card h1{font-size:29px}}
