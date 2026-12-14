@@ -933,3 +933,122 @@ section.login-card:has(> .eyebrow) article::after { padding: 7px 12px !important
     min-width: 620px;
   }
 }
+
+
+/* MYTRIBE Liquid Glass visual theme — shared across web and Android */
+:root {
+  --mytribe-glass-bg: rgba(255, 255, 255, .52);
+  --mytribe-glass-border: rgba(255, 255, 255, .72);
+  --mytribe-glass-shadow: 0 16px 42px rgba(67, 82, 130, .13), inset 0 1px 0 rgba(255,255,255,.82);
+  --mytribe-glass-blur: 22px;
+}
+.web-shell,
+.native-app-shell {
+  background:
+    radial-gradient(ellipse at 12% 8%, rgba(255, 213, 226, .46), transparent 38%),
+    radial-gradient(ellipse at 88% 20%, rgba(140, 190, 255, .35), transparent 42%),
+    radial-gradient(ellipse at 60% 90%, rgba(176, 145, 255, .24), transparent 40%),
+    linear-gradient(145deg, #eef3ff, #f8f1f7 52%, #eaf4ff) !important;
+}
+.web-shell .topbar,
+.native-app-shell .topbar,
+.web-shell .student-web-sidebar,
+.native-app-shell .student-web-sidebar,
+.web-shell .student-home-panel,
+.native-app-shell .student-home-panel,
+.web-shell .student-settings-page,
+.native-app-shell .student-settings-page,
+.web-shell .student-home-tile,
+.native-app-shell .student-home-tile,
+.web-shell .login-card,
+.native-app-shell .login-card,
+.login-card.admin-dashboard-shell,
+.web-shell .feature,
+.native-app-shell .feature,
+.web-shell .float-card,
+.native-app-shell .float-card {
+  background: var(--mytribe-glass-bg) !important;
+  border: 1px solid var(--mytribe-glass-border) !important;
+  box-shadow: var(--mytribe-glass-shadow) !important;
+  backdrop-filter: blur(var(--mytribe-glass-blur)) saturate(155%) !important;
+  -webkit-backdrop-filter: blur(var(--mytribe-glass-blur)) saturate(155%) !important;
+}
+.web-shell .topbar,
+.native-app-shell .topbar {
+  border-radius: 24px !important;
+  background: rgba(255,255,255,.46) !important;
+}
+.web-shell .student-home-tile,
+.native-app-shell .student-home-tile,
+.web-shell .feature,
+.native-app-shell .feature {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(145deg, rgba(255,255,255,.68), rgba(255,255,255,.26)) !important;
+}
+.web-shell .student-home-tile::before,
+.native-app-shell .student-home-tile::before,
+.web-shell .feature::before,
+.native-app-shell .feature::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 42%;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(255,255,255,.38), transparent);
+  border-radius: inherit;
+}
+.web-shell button,
+.native-app-shell button,
+.login-card.admin-dashboard-shell button,
+.web-shell .login-submit,
+.native-app-shell .login-submit {
+  border: 1px solid rgba(255,255,255,.48) !important;
+  box-shadow: 0 7px 18px rgba(69,82,130,.12), inset 0 1px 0 rgba(255,255,255,.28) !important;
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+}
+.web-shell input:not([type=checkbox]),
+.native-app-shell input:not([type=checkbox]),
+.web-shell select,
+.native-app-shell select,
+.web-shell textarea,
+.native-app-shell textarea,
+.login-card.admin-dashboard-shell input:not([type=checkbox]),
+.login-card.admin-dashboard-shell select,
+.login-card.admin-dashboard-shell textarea {
+  background: rgba(255,255,255,.62) !important;
+  border: 1px solid rgba(255,255,255,.82) !important;
+  box-shadow: inset 0 1px 5px rgba(85,97,137,.06), 0 3px 10px rgba(85,97,137,.05) !important;
+  backdrop-filter: blur(12px) saturate(145%) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(145%) !important;
+}
+.web-shell .student-bottom-nav,
+.native-app-shell .student-bottom-nav {
+  background: rgba(247,249,255,.68) !important;
+  border: 1px solid rgba(255,255,255,.82) !important;
+  border-radius: 24px !important;
+  box-shadow: 0 14px 38px rgba(67,82,130,.18), inset 0 1px 0 white !important;
+  backdrop-filter: blur(24px) saturate(175%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(175%) !important;
+}
+.login-card.admin-dashboard-shell > section,
+.login-card.admin-dashboard-shell article,
+.login-card.admin-dashboard-shell .admin-tool-card {
+  background: rgba(255,255,255,.35) !important;
+  border-color: rgba(255,255,255,.68) !important;
+  box-shadow: 0 10px 28px rgba(67,82,130,.08), inset 0 1px 0 rgba(255,255,255,.72) !important;
+  backdrop-filter: blur(18px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(150%) !important;
+}
+@media (prefers-reduced-transparency: reduce) {
+  .web-shell .topbar, .native-app-shell .topbar,
+  .web-shell .student-web-sidebar, .native-app-shell .student-web-sidebar,
+  .web-shell .student-home-panel, .native-app-shell .student-home-panel,
+  .web-shell .student-home-tile, .native-app-shell .student-home-tile,
+  .login-card.admin-dashboard-shell {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: rgba(245,247,255,.94) !important;
+  }
+}
