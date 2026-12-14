@@ -16,35 +16,35 @@ type Screen = "home" | "login" | "register" | "forgot" | "reset" | "dashboard";
 
 const copy = {
   EN: {
-    tagline: "Find your tribe. Build your crew.",
-    intro: "Your community. Your crew. Your place to connect, learn, and grow.",
-    login: "Login", explore: "Explore BOYSTRIBE", community: "A community built for students",
-    learning: "Learning resources", connect: "Connect with your tribe", secure: "A safer student space",
+    tagline: "Your everyday companion in a new city.",
+    intro: "Find everyday support, trusted local services, and a welcoming student community.",
+    login: "Login", explore: "Explore MYTRIBE", community: "A life platform for every student",
+    learning: "Everyday student support", connect: "Find your community", secure: "Safety and privacy first",
     note: "Foundation preview — authentication and student features will be added in upcoming phases.",
     studentId: "Login ID", password: "Password", enterId: "Enter your Login ID", enterPassword: "Enter your password",
-    signIn: "Sign in", back: "Back to home", loginTitle: "Welcome back", loginIntro: "Sign in to your BOYSTRIBE account.",
+    signIn: "Sign in", back: "Back to home", loginTitle: "Welcome back", loginIntro: "Sign in to your MYTRIBE account.",
     demoNotice: "Secure sign-in. Your dashboard opens according to your assigned account role.",
     required: "Please enter your Student ID and password."
   },
   MR: {
-    tagline: "एकत्र शिका. एकत्र प्रगती करा.",
-    intro: "शिकण्यासाठी, जोडण्यासाठी आणि पुढे जाण्यासाठी विद्यार्थ्यांचे आपले व्यासपीठ.",
-    login: "लॉगिन", explore: "BOYSTRIBE पाहा", community: "विद्यार्थ्यांसाठी समुदाय",
-    learning: "अभ्यास साहित्य", connect: "आपल्या मित्रांशी जोडा", secure: "सुरक्षित विद्यार्थी व्यासपीठ",
+    tagline: "नव्या शहरात, रोजच्या आयुष्यात साथ.",
+    intro: "दैनंदिन मदत, शहरातील सेवा आणि सुरक्षित समुदायासाठी विद्यार्थ्यांचे व्यासपीठ.",
+    login: "लॉगिन", explore: "MYTRIBE पाहा", community: "विद्यार्थ्यांच्या दैनंदिन आयुष्यासाठी व्यासपीठ",
+    learning: "दैनंदिन विद्यार्थी मदत", connect: "आपला समुदाय शोधा", secure: "सुरक्षा आणि गोपनीयता प्रथम",
     note: "प्रारंभिक preview — लॉगिन आणि विद्यार्थी सुविधा पुढील टप्प्यांत जोडल्या जातील.",
     studentId: "Login ID", password: "पासवर्ड", enterId: "Login ID टाका", enterPassword: "पासवर्ड टाका",
-    signIn: "लॉगिन करा", back: "मुख्य पृष्ठावर परत", loginTitle: "पुन्हा स्वागत आहे", loginIntro: "आपल्या BOYSTRIBE खात्यात लॉगिन करा.",
+    signIn: "लॉगिन करा", back: "मुख्य पृष्ठावर परत", loginTitle: "पुन्हा स्वागत आहे", loginIntro: "आपल्या MYTRIBE खात्यात लॉगिन करा.",
     demoNotice: "सुरक्षित लॉगिन. तुमच्या खात्याच्या भूमिकेनुसार dashboard उघडेल.",
     required: "कृपया विद्यार्थी ID आणि पासवर्ड टाका."
   },
   HI: {
-    tagline: "साथ सीखें. साथ बढ़ें.",
-    intro: "सीखने, जुड़ने और आगे बढ़ने के लिए छात्रों का अपना मंच.",
-    login: "लॉगिन", explore: "BOYSTRIBE देखें", community: "छात्रों के लिए समुदाय",
-    learning: "अध्ययन सामग्री", connect: "अपने साथियों से जुड़ें", secure: "सुरक्षित छात्र मंच",
+    tagline: "नए शहर में, रोज़मर्रा की ज़िंदगी में साथ.",
+    intro: "रोज़मर्रा की मदद, स्थानीय सेवाओं और सुरक्षित समुदाय के लिए छात्रों का मंच.",
+    login: "लॉगिन", explore: "MYTRIBE देखें", community: "छात्रों की रोज़मर्रा की ज़िंदगी के लिए मंच",
+    learning: "दैनिक छात्र सहायता", connect: "अपना समुदाय खोजें", secure: "सुरक्षा और गोपनीयता पहले",
     note: "प्रारंभिक preview — लॉगिन और छात्र सुविधाएँ अगले चरणों में जोड़ी जाएँगी.",
     studentId: "Login ID", password: "पासवर्ड", enterId: "अपनी Login ID डालें", enterPassword: "अपना पासवर्ड डालें",
-    signIn: "साइन इन", back: "होम पर वापस", loginTitle: "फिर से स्वागत है", loginIntro: "अपने BOYSTRIBE स्पेस में साइन इन करें.",
+    signIn: "साइन इन", back: "होम पर वापस", loginTitle: "फिर से स्वागत है", loginIntro: "अपने MYTRIBE स्पेस में साइन इन करें.",
     demoNotice: "सुरक्षित लॉगिन. आपके account role के अनुसार dashboard खुलेगा.",
     required: "कृपया स्टूडेंट ID और पासवर्ड दर्ज करें."
   },
@@ -507,8 +507,8 @@ export default function App() {
   return (
     <main className={`${Capacitor.isNativePlatform() ? "app-shell native-app-shell" : "app-shell web-shell"}${isSessionRestoring ? " auth-restoring" : ""}`}>
       <header className="topbar">
-        <button className="brand" onClick={() => { setScreen("home"); setNotice(""); }} aria-label="BOYSTRIBE home">
-          <span className="brand-mark">B</span><span>BOYSTRIBE</span>
+        <button className="brand" onClick={() => { setScreen("home"); setNotice(""); }} aria-label="MYTRIBE home">
+          <span className="brand-mark">B</span><span>MYTRIBE</span>
         </button>
         <div className="topbar-tools">{accountRole === "student" && screen === "dashboard" && <div className="student-actionbar"><button className="action-icon" aria-label="Open hostel options" title="Hostel" onClick={() => setActiveDashTab("hostel")}><Search size={18}/></button><button className="action-icon" aria-label="Open mess options" title="Mess" onClick={() => setActiveDashTab("mess")}><Users size={18}/></button><button className="action-icon" aria-label="Open account menu" title="Account" onClick={() => setActiveDashTab("account")}><MoreHorizontal size={18}/></button></div>}<div className="language-picker" aria-label="Choose language">
           <Languages size={16} />
@@ -521,7 +521,7 @@ export default function App() {
       {screen === "dashboard" ? (
         <section className="login-section">{accountRole === "master_admin" && <div className="login-card">
           <div className="login-mark"><ShieldCheck size={34} /></div>
-          <div className="eyebrow">BOYSTRIBE ADMIN PORTAL</div>
+          <div className="eyebrow">MYTRIBE ADMIN PORTAL</div>
           <h1>Admin Dashboard</h1>
           <p className="login-intro">Welcome{accountName ? ", " + accountName : ""}. You are signed in to your administrator account.</p>
           <div className="login-safety"><ShieldCheck size={16} /> Access is controlled by the role assigned securely in Supabase.</div>
@@ -542,7 +542,7 @@ export default function App() {
           </div> : <p className="login-notice">Profile details are not available right now.</p>}
           
         </div> : activeDashTab === "home" ? <div className="student-home-panel">
-            <div className="student-home-heading"><div><div className="eyebrow">BOYSTRIBE STUDENT SPACE</div><h2>Your Student Dashboard</h2><p className="login-intro">Welcome{accountName ? ", " + accountName : ""}. Your student space is ready.</p></div><div className="student-welcome-mark"><GraduationCap size={30}/></div></div>
+            <div className="student-home-heading"><div><div className="eyebrow">MYTRIBE STUDENT SPACE</div><h2>Your Student Dashboard</h2><p className="login-intro">Welcome{accountName ? ", " + accountName : ""}. Your student space is ready.</p></div><div className="student-welcome-mark"><GraduationCap size={30}/></div></div>
             <div className="module-status"><ShieldCheck size={17}/> Your account is securely connected.</div>
             <div className="student-home-grid">
               <button className="student-home-tile" onClick={() => setActiveDashTab("hostel")}><span className="tile-icon"><Search/></span><strong>Hostel</strong><small>Address, location, rent and student ratings</small><span className="tile-link">Explore hostels →</span></button>
@@ -553,12 +553,12 @@ export default function App() {
               <div className="student-home-tile informational"><span className="tile-icon"><GraduationCap/></span><strong>Academic Overview</strong><small>Attendance, exams and events</small><span className="tile-link">Coming in a future update</span></div>
             </div>
             
-          </div> : activeDashTab === "settings" ? <div className="student-settings-page"><div className="student-settings-heading"><div><div className="eyebrow">PREFERENCES</div><h2>Settings</h2><p className="login-intro">Customize your BOYSTRIBE student space.</p></div><div className="student-welcome-mark"><SlidersHorizontal size={28}/></div></div><section className="settings-group"><div className="settings-group-title"><Languages size={19}/><div><strong>Language</strong><small>Choose your preferred interface language</small></div></div><div className="settings-language-options">{(["EN","MR","HI"] as Language[]).map((lang) => <button key={lang} className={language === lang ? "settings-language active" : "settings-language"} onClick={() => saveLanguageChoice(lang)} disabled={settingsSaving}>{lang === "EN" ? "English" : lang === "MR" ? "मराठी" : "हिन्दी"}<span>{language === lang ? "Selected" : "Select"}</span></button>)}</div></section><section className="settings-group"><div className="settings-group-title"><UserRound size={19}/><div><strong>Bio & Personal Details</strong><small>Add a short introduction to your student profile</small></div></div><label htmlFor="student-bio">About me / Bio</label><textarea id="student-bio" rows={4} maxLength={300} value={preferences.bio} placeholder="Write a little about yourself (max 300 characters)" onChange={(e) => setPreferences(p => ({ ...p, bio: e.target.value }))} /><div style={{display:"flex",justifyContent:"space-between",gap:12,alignItems:"center",marginTop:10}}><small>{preferences.bio.length}/300 characters</small><button className="primary" type="button" disabled={settingsSaving} onClick={() => saveSettingsPatch({ bio: preferences.bio })}>{settingsSaving ? "Saving..." : "Save Bio"}</button></div></section>
+          </div> : activeDashTab === "settings" ? <div className="student-settings-page"><div className="student-settings-heading"><div><div className="eyebrow">PREFERENCES</div><h2>Settings</h2><p className="login-intro">Customize your MYTRIBE student space.</p></div><div className="student-welcome-mark"><SlidersHorizontal size={28}/></div></div><section className="settings-group"><div className="settings-group-title"><Languages size={19}/><div><strong>Language</strong><small>Choose your preferred interface language</small></div></div><div className="settings-language-options">{(["EN","MR","HI"] as Language[]).map((lang) => <button key={lang} className={language === lang ? "settings-language active" : "settings-language"} onClick={() => saveLanguageChoice(lang)} disabled={settingsSaving}>{lang === "EN" ? "English" : lang === "MR" ? "मराठी" : "हिन्दी"}<span>{language === lang ? "Selected" : "Select"}</span></button>)}</div></section><section className="settings-group"><div className="settings-group-title"><UserRound size={19}/><div><strong>Bio & Personal Details</strong><small>Add a short introduction to your student profile</small></div></div><label htmlFor="student-bio">About me / Bio</label><textarea id="student-bio" rows={4} maxLength={300} value={preferences.bio} placeholder="Write a little about yourself (max 300 characters)" onChange={(e) => setPreferences(p => ({ ...p, bio: e.target.value }))} /><div style={{display:"flex",justifyContent:"space-between",gap:12,alignItems:"center",marginTop:10}}><small>{preferences.bio.length}/300 characters</small><button className="primary" type="button" disabled={settingsSaving} onClick={() => saveSettingsPatch({ bio: preferences.bio })}>{settingsSaving ? "Saving..." : "Save Bio"}</button></div></section>
 
-<section className="settings-group"><div className="settings-group-title"><ShieldCheck size={19}/><div><strong>Privacy</strong><small>Control who can view your profile</small></div></div><select value={preferences.profile_visibility} onChange={(e) => saveSettingsPatch({profile_visibility:e.target.value as Preferences["profile_visibility"]})} disabled={settingsSaving}><option value="public">Public</option><option value="students">Only BOYSTRIBE students</option><option value="private">Private</option></select></section>
+<section className="settings-group"><div className="settings-group-title"><ShieldCheck size={19}/><div><strong>Privacy</strong><small>Control who can view your profile</small></div></div><select value={preferences.profile_visibility} onChange={(e) => saveSettingsPatch({profile_visibility:e.target.value as Preferences["profile_visibility"]})} disabled={settingsSaving}><option value="public">Public</option><option value="students">Only MYTRIBE students</option><option value="private">Private</option></select></section>
 <section className="settings-group"><div className="settings-group-title"><Bell size={19}/><div><strong>Notification Preferences</strong><small>Choose the alerts you want to receive (preferences saved; live alerts connect later)</small></div></div>{(["notices","study","stay","email"] as const).map(k => <label key={k} style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,padding:"10px 0"}}>{k==="notices"?"Notices & announcements":k==="study"?"Study material updates":k==="stay"?"Stay & hostel updates":"Email notifications"}<input type="checkbox" checked={preferences.notification_preferences[k]} onChange={(e) => saveSettingsPatch({notification_preferences:{...preferences.notification_preferences,[k]:e.target.checked}})} disabled={settingsSaving} /></label>)}</section>
 <section className="settings-group"><div className="settings-group-title"><ShieldCheck size={19}/><div><strong>Account & Security</strong><small>Account tools and protection</small></div></div><div className="settings-password-block"><h3>Change Password</h3><p className="login-intro">Keep password management in this single Settings panel. Use at least 8 characters.</p><form className="settings-password-form" onSubmit={handleSelfPasswordChange}><div className="password-field"><label htmlFor="self-new-password">New password</label><input id="self-new-password" type="password" autoComplete="new-password" required minLength={8} maxLength={128} value={selfNewPassword} onChange={(event)=>setSelfNewPassword(event.target.value)}/></div><div className="password-field"><label htmlFor="self-confirm-password">Confirm new password</label><input id="self-confirm-password" type="password" autoComplete="new-password" required minLength={8} maxLength={128} value={selfConfirmPassword} onChange={(event)=>setSelfConfirmPassword(event.target.value)}/></div><div className="password-submit-wrap"><button className="primary login-submit password-submit" type="submit" disabled={selfPasswordLoading}>{selfPasswordLoading?"Updating...":"Change Password"}<ArrowRight size={18}/></button></div></form></div><button className="settings-row-action" style={{marginTop:14}} onClick={async () => { if(supabase) await supabase.auth.signOut(); setAccountRole(null);setAccountName("");setStudentId("");setPassword("");setScreen("home");setNotice(""); }}><span><strong>Sign Out</strong><small>Sign out securely from this device</small></span><ArrowRight size={18}/></button></section>
-<section className="settings-group"><div className="settings-group-title"><ShieldCheck size={19}/><div><strong>Delete Account</strong><small>Send a request to the BOYSTRIBE administrator</small></div></div><p className="settings-info-note">Your account will not be deleted on request. The admin must approve it; deletion is intended to happen immediately after approval.</p><label htmlFor="deletion-reason">Reason (optional)</label><textarea id="deletion-reason" rows={3} maxLength={500} value={deletionReason} onChange={(e)=>setDeletionReason(e.target.value)} placeholder="Tell us why you want to delete your account" />{deletionRequestStatus && <p className="login-notice" role="status">{deletionRequestStatus}</p>}<button className="secondary" type="button" disabled={deletionRequestLoading} onClick={submitAccountDeletionRequest} style={{marginTop:12}}>{deletionRequestLoading?"Sending request...":"Request Account Deletion"}</button></section></div> : activeDashTab === "hostel" ? <StayRoomModule role="student" kind="hostel" /> : activeDashTab === "mess" ? <StayRoomModule role="student" kind="mess" /> : <div className="login-card student-module-card" style={{ marginTop: 24, width: "100%" }}><div className="eyebrow">BOYSTRIBE STUDENT SPACE</div><h2 style={{marginTop:8}}>Learning Resources</h2><p className="login-intro">Access study materials, learning resources, and academic support here.</p><div className="module-status"><ShieldCheck size={17}/> This section is ready for its live data connection.</div></div>}
+<section className="settings-group"><div className="settings-group-title"><ShieldCheck size={19}/><div><strong>Delete Account</strong><small>Send a request to the MYTRIBE administrator</small></div></div><p className="settings-info-note">Your account will not be deleted on request. The admin must approve it; deletion is intended to happen immediately after approval.</p><label htmlFor="deletion-reason">Reason (optional)</label><textarea id="deletion-reason" rows={3} maxLength={500} value={deletionReason} onChange={(e)=>setDeletionReason(e.target.value)} placeholder="Tell us why you want to delete your account" />{deletionRequestStatus && <p className="login-notice" role="status">{deletionRequestStatus}</p>}<button className="secondary" type="button" disabled={deletionRequestLoading} onClick={submitAccountDeletionRequest} style={{marginTop:12}}>{deletionRequestLoading?"Sending request...":"Request Account Deletion"}</button></section></div> : activeDashTab === "hostel" ? <StayRoomModule role="student" kind="hostel" /> : activeDashTab === "mess" ? <StayRoomModule role="student" kind="mess" /> : <div className="login-card student-module-card" style={{ marginTop: 24, width: "100%" }}><div className="eyebrow">MYTRIBE STUDENT SPACE</div><h2 style={{marginTop:8}}>Learning Resources</h2><p className="login-intro">Access study materials, learning resources, and academic support here.</p><div className="module-status"><ShieldCheck size={17}/> This section is ready for its live data connection.</div></div>}
           </div>
           </div>}
         {accountRole === "student" && <nav className="student-bottom-nav" aria-label="Student navigation"><button className={activeDashTab === "home" ? "nav-item active" : "nav-item"} onClick={() => setActiveDashTab("home")}><Home/><span>Home</span></button><button className={activeDashTab === "hostel" ? "nav-item active" : "nav-item"} onClick={() => setActiveDashTab("hostel")}><Search/><span>Hostel</span></button><button className={activeDashTab === "mess" ? "nav-item active" : "nav-item"} onClick={() => setActiveDashTab("mess")}><Users/><span>Mess</span></button><button className={activeDashTab === "study" ? "nav-item active" : "nav-item"} onClick={() => setActiveDashTab("study")}><BookOpen/><span>Study</span></button><button className={activeDashTab === "account" ? "nav-item active" : "nav-item"} onClick={() => setActiveDashTab("account")}><UserRound/><span>Account</span></button></nav>}
@@ -629,9 +629,9 @@ export default function App() {
           <button className="back-link" onClick={() => { setScreen("login"); setNotice(""); }}><ArrowLeft size={16} /> Back to sign in</button>
           <div className="login-card">
             <div className="login-mark"><GraduationCap size={34} /></div>
-            <div className="eyebrow">BOYSTRIBE STUDENT REGISTRATION</div>
+            <div className="eyebrow">MYTRIBE STUDENT REGISTRATION</div>
             <h1>Create your account</h1>
-            <p className="login-intro">Register free to join BOYSTRIBE. Use a unique Login ID and a valid email address.</p>
+            <p className="login-intro">Register free to join MYTRIBE. Use a unique Login ID and a valid email address.</p>
             <form onSubmit={handleRegisterStudent}>
               <label htmlFor="register-full-name">Full name</label>
               <input id="register-full-name" autoComplete="name" required minLength={2} maxLength={120} value={newStudentName} onChange={(event) => setNewStudentName(event.target.value)} placeholder="Enter your full name" />
@@ -657,7 +657,7 @@ export default function App() {
           <button className="back-link" onClick={() => { setScreen("home"); setNotice(""); }}><ArrowLeft size={16} /> {t.back}</button>
           <div className="login-card">
             <div className="login-mark"><GraduationCap size={34} /></div>
-            <div className="eyebrow">BOYSTRIBE SECURE PORTAL</div>
+            <div className="eyebrow">MYTRIBE SECURE PORTAL</div>
             <h1>{t.loginTitle}</h1>
             <p className="login-intro">{t.loginIntro}</p>\n            <button type="button" className="secondary" style={{width:"100%",marginBottom:14}} onClick={() => { setScreen("register"); setNotice(""); }}>New student? Register free</button>
             <form onSubmit={handleLogin}>
@@ -677,7 +677,7 @@ export default function App() {
           <button className="back-link" onClick={() => { setScreen("login"); setNotice(""); }}><ArrowLeft size={16} /> Back to sign in</button>
           <div className="login-card">
             <div className="login-mark"><ShieldCheck size={34} /></div>
-            <div className="eyebrow">BOYSTRIBE ACCOUNT</div>
+            <div className="eyebrow">MYTRIBE ACCOUNT</div>
             <h1>Reset your password</h1>
             <p className="login-intro">Enter the email address connected to your student account. We will send you a recovery link.</p>
             <form onSubmit={handleForgotPassword}>
@@ -692,7 +692,7 @@ export default function App() {
         <section className="login-section">
           <div className="login-card">
             <div className="login-mark"><ShieldCheck size={34} /></div>
-            <div className="eyebrow">BOYSTRIBE ACCOUNT</div>
+            <div className="eyebrow">MYTRIBE ACCOUNT</div>
             <h1>Choose a new password</h1>
             <p className="login-intro">Enter your new password below.</p>
             <form onSubmit={handleResetPassword}>
@@ -723,21 +723,21 @@ export default function App() {
               <div className="orbit orbit-one" /><div className="orbit orbit-two" />
               <div className="core"><GraduationCap size={76} strokeWidth={1.4} /></div>
               <div className="float-card card-top"><Users size={20} /><span>Community</span><b>01</b></div>
-              <div className="float-card card-bottom"><BookOpen size={20} /><span>Learning</span><b>02</b></div>
+              <div className="float-card card-bottom"><BookOpen size={20} /><span>Daily Life</span><b>02</b></div>
               <div className="spark spark-a">✦</div><div className="spark spark-b">✧</div>
             </div>
           </section>
           <section id="features" className="features">
-            <div className="section-heading"><span>THE BOYSTRIBE EXPERIENCE</span><h2>{t.community}</h2></div>
+            <div className="section-heading"><span>THE MYTRIBE STUDENT LIFE EXPERIENCE</span><h2>{t.community}</h2></div>
             <div className="feature-grid">
-              <article className="feature"><div className="feature-icon purple"><Users /></div><h3>{t.connect}</h3><p>Find your peer circle and share the journey.</p><span className="feature-number">01</span></article>
-              <article className="feature"><div className="feature-icon blue"><BookOpen /></div><h3>{t.learning}</h3><p>Keep useful learning tools close at hand.</p><span className="feature-number">02</span></article>
-              <article className="feature"><div className="feature-icon green"><ShieldCheck /></div><h3>{t.secure}</h3><p>Designed around student access and trust.</p><span className="feature-number">03</span></article>
+              <article className="feature"><div className="feature-icon purple"><Users /></div><h3>{t.connect}</h3><p>Meet your community. Community messaging is disabled at launch.</p><span className="feature-number">01</span></article>
+              <article className="feature"><div className="feature-icon blue"><BookOpen /></div><h3>{t.learning}</h3><p>Find everyday services, food, accommodation, and city guidance.</p><span className="feature-number">02</span></article>
+              <article className="feature"><div className="feature-icon green"><ShieldCheck /></div><h3>{t.secure}</h3><p>Privacy controls, reporting, and safety-first design are priorities.</p><span className="feature-number">03</span></article>
             </div>
           </section>
         </>
       )}
-      <footer><span className="brand-mark small">B</span><span>BOYSTRIBE</span><span className="footer-note">{t.note}</span></footer>
+      <footer><span className="brand-mark small">B</span><span>MYTRIBE</span><span className="footer-note">{t.note}</span></footer>
     </main>
   );
 }
