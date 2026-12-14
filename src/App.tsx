@@ -646,7 +646,7 @@ export default function App() {
               <input id="register-password" type="password" autoComplete="new-password" required minLength={8} maxLength={128} value={newStudentPassword} onChange={(event) => setNewStudentPassword(event.target.value)} placeholder="At least 8 characters" />
               <label htmlFor="register-confirm-password">Confirm password</label>
               <input id="register-confirm-password" type="password" autoComplete="new-password" required minLength={8} maxLength={128} value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} placeholder="Enter the same password again" />
-              <button className="primary login-submit" type="submit" disabled={creatingStudent}>{creatingStudent ? "Creating account..." : "Register free"}<ArrowRight size={18} /></button>
+              <p className="login-notice" role="note">Self-registration is temporarily paused while age-appropriate and guardian-consent safety checks are being prepared. Please contact the administrator for access.</p><button className="primary login-submit" type="submit" disabled={true}>Registration paused for safety</button>
             </form>
             {notice && <p className="login-notice" role="status">{notice}</p>}
             <button type="button" className="back-link" onClick={() => { setScreen("login"); setNotice(""); }}>Already registered? Sign in</button>
