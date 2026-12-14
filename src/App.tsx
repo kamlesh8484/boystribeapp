@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useState } from "react";
-import { ArrowLeft, ArrowRight, BookOpen, GraduationCap, Languages, ShieldCheck, Users, Home, Bell, Search, UserRound, MoreHorizontal, SlidersHorizontal, Menu } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, GraduationCap, Languages, ShieldCheck, Users, Home, Bell, Search, UserRound, MoreHorizontal, SlidersHorizontal, Menu, FileUp, Download, FileSpreadsheet } from "lucide-react";
 import {
   signInWithStudentId,
   sendPasswordResetEmail,
@@ -50,6 +50,20 @@ const copy = {
   },
 };
 
+
+function parseStudentCsv(text: string): { headers: string[]; rows: string[][] } {
+  const records: string[][] = []; let row: string[] = []; let cell = ""; let quoted = false;
+  for (let i = 0; i < text.length; i++) { const ch = text[i];
+    if (quoted) { if (ch === '"' && text[i + 1] === '"') { cell += '"'; i++; } else if (ch === '"') quoted = false; else cell += ch; }
+    else if (ch === '"') quoted = true; else if (ch === ',') { row.push(cell); cell = ""; }
+    else if (ch === '\n') { row.push(cell.replace(/\r$/, "")); if (row.some(v => v.trim())) records.push(row); row = []; cell = ""; }
+    else cell += ch;
+  }
+  if (cell.length || row.length) { row.push(cell.replace(/\r$/, "")); if (row.some(v => v.trim())) records.push(row); }
+  const headers = (records.shift() ?? []).map(h => h.trim().toLowerCase().replace(/[\s-]+/g, "_"));
+  return { headers, rows: records };
+}
+
 export default function App() {
   const [language, setLanguage] = useState<Language>("EN");
   const [screen, setScreen] = useState<Screen>("home");
@@ -65,6 +79,11 @@ export default function App() {
   const [notice, setNotice] = useState("");
   const [adminStudents, setAdminStudents] = useState<Array<{id:string; student_id:string; full_name:string|null; role:string; preferred_language:string; created_at:string; is_active:boolean}>>([]);
   const [studentsLoading, setStudentsLoading] = useState(false);
+  const [csvImportFile, setCsvImportFile] = useState<File | null>(null);
+  const [csvImportRows, setCsvImportRows] = useState<Array<{full_name:string;student_id:string;email:string;password:string;preferred_language:string}>>([]);
+  const [csvImportErrors, setCsvImportErrors] = useState<string[]>([]);
+  const [csvImportLoading, setCsvImportLoading] = useState(false);
+  const [csvImportSummary, setCsvImportSummary] = useState("");
   const [studentsError, setStudentsError] = useState("");
   const [newStudentName, setNewStudentName] = useState("");
   const [newStudentId, setNewStudentId] = useState("");
@@ -329,6 +348,42 @@ export default function App() {
   }
 
 
+
+  async function handleCsvFileChange(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0] ?? null; setCsvImportFile(file); setCsvImportRows([]); setCsvImportErrors([]); setCsvImportSummary("");
+    if (!file) return;
+    if (!file.name.toLowerCase().endsWith(".csv") || file.size > 1024 * 1024) { setCsvImportErrors(["Choose a CSV file smaller than 1 MB."]); return; }
+    const parsed = parseStudentCsv(await file.text());
+    const required = ["full_name", "student_id", "email", "password"];
+    const missing = required.filter(k => !parsed.headers.includes(k));
+    if (missing.length) { setCsvImportErrors(["Missing required columns: " + missing.join(", ")]); return; }
+    if (!parsed.rows.length || parsed.rows.length > 50) { setCsvImportErrors(["CSV must contain 1 to 50 student rows per import."]); return; }
+    const idx = (key:string) => parsed.headers.indexOf(key);
+    const mapped = parsed.rows.map(cols => ({ full_name:(cols[idx("full_name")]??"").trim(), student_id:(cols[idx("student_id")]??"").trim().toUpperCase(), email:(cols[idx("email")]??"").trim().toLowerCase(), password:cols[idx("password")]??"", preferred_language:(cols[idx("preferred_language")]??"en").trim().toLowerCase() }));
+    const issues:string[]=[]; const ids=new Set<string>(); const emails=new Set<string>();
+    mapped.forEach((r,i)=>{ const line=i+2; if(r.full_name.length<2||r.full_name.length>120)issues.push("Row "+line+": name must be 2–120 characters."); if(r.student_id.length<3||r.student_id.length>80)issues.push("Row "+line+": Login ID must be 3–80 characters."); if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(r.email))issues.push("Row "+line+": email format is invalid."); if(r.password.length<8||r.password.length>128)issues.push("Row "+line+": password must be 8–128 characters."); if(!["en","mr","hi"].includes(r.preferred_language))issues.push("Row "+line+": language must be en, mr, or hi."); if(ids.has(r.student_id))issues.push("Row "+line+": duplicate Login ID within this file."); if(emails.has(r.email))issues.push("Row "+line+": duplicate email within this file."); ids.add(r.student_id); emails.add(r.email); });
+    setCsvImportRows(mapped); setCsvImportErrors(issues);
+  }
+  async function handleCsvImport() {
+    if (!supabase || !csvImportRows.length || csvImportErrors.length) return;
+    if (!window.confirm("Create " + csvImportRows.length + " student accounts? CSV passwords are used once for account creation and will not be saved in the import report.")) return;
+    setCsvImportLoading(true); setCsvImportSummary(""); setStudentsError("");
+    const { data, error } = await supabase.functions.invoke("student-auth", { body: { action: "bulk_create_students", students: csvImportRows } });
+    if (error || !data?.ok) { setStudentsError(data?.message ?? "CSV import could not be completed."); setCsvImportLoading(false); return; }
+    const results = Array.isArray(data.results) ? data.results : [];
+    const success = results.filter((r:any)=>r.ok).length; const failed = results.length-success;
+    setCsvImportSummary("Import finished: " + success + " successful, " + failed + " failed.");
+    if (failed) { const failedRows=results.filter((r:any)=>!r.ok).map((r:any)=>[r.row,r.student_id,r.message]); const blob=new Blob(["row,student_id,error\n"+failedRows.map((r:any)=>r.map((v:any)=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n")],{type:"text/csv;charset=utf-8"}); const url=URL.createObjectURL(blob); const a=document.createElement("a");a.href=url;a.download="boystribe-import-errors.csv";a.click();URL.revokeObjectURL(url); }
+    const {data:updated,error:loadError}=await supabase.from("student_profiles").select("id, student_id, full_name, role, preferred_language, created_at, is_active").order("created_at",{ascending:false});
+    if(loadError)setStudentsError("Import finished, but the student list refresh failed.");else setAdminStudents(updated??[]);
+    if(success===csvImportRows.length){setCsvImportFile(null);setCsvImportRows([]);setCsvImportErrors([]);const input=document.getElementById("admin-student-csv") as HTMLInputElement|null;if(input)input.value="";}
+    setCsvImportLoading(false);
+  }
+  function downloadStudentCsvTemplate() {
+    const csv="full_name,student_id,email,password,preferred_language\nStudent One,BT001,student1@example.com,ChangeMe123,en\n";
+    const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="boystribe-students-template.csv";a.click();URL.revokeObjectURL(url);
+  }
+
   async function saveSettingsPatch(patch: Partial<Preferences>) {
     if (!supabase) { setNotice("Authentication configuration is missing."); return false; }
     if (settingsSaving) { setNotice("Please wait for the current setting to finish saving."); return false; }
@@ -518,6 +573,15 @@ export default function App() {
 
           <StayRoomModule role="master_admin" kind="hostel" />
           <StayRoomModule role="master_admin" kind="mess" />
+
+          <section aria-label="CSV student import center" style={{margin:"16px 0",padding:16,border:"1px solid var(--border,#ddd)",borderRadius:14,background:"var(--panel,#fff)",textAlign:"left"}}>
+            <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,flexWrap:"wrap"}}><div><h3 style={{margin:"0 0 5px"}}>Student CSV Import Center</h3><p className="login-intro" style={{margin:0}}>Bulk create up to 50 student accounts at a time. Preview and validation happen before import.</p></div><FileSpreadsheet size={26}/></div>
+            <div style={{display:"flex",gap:10,flexWrap:"wrap",alignItems:"center",marginTop:14}}><label htmlFor="admin-student-csv" className="secondary" style={{display:"inline-flex",alignItems:"center",gap:8,padding:"10px 14px",borderRadius:10,cursor:"pointer"}}><FileUp size={17}/> Choose CSV file</label><input id="admin-student-csv" type="file" accept=".csv,text/csv" onChange={handleCsvFileChange} style={{position:"absolute",width:1,height:1,opacity:0,pointerEvents:"none"}}/><button type="button" className="secondary" onClick={downloadStudentCsvTemplate}><Download size={16}/> Download template</button>{csvImportFile&&<span style={{fontSize:13}}>{csvImportFile.name} · {csvImportRows.length} rows</span>}</div>
+            {csvImportErrors.length>0&&<div role="alert" style={{marginTop:12,padding:10,borderRadius:9,background:"#fff1f2",color:"#9f1239"}}><strong>Fix these CSV issues:</strong><ul style={{margin:"6px 0 0",paddingLeft:20}}>{csvImportErrors.slice(0,12).map((e,i)=><li key={i}>{e}</li>)}</ul>{csvImportErrors.length>12&&<small>And {csvImportErrors.length-12} more issues.</small>}</div>}
+            {csvImportRows.length>0&&csvImportErrors.length===0&&<><div style={{marginTop:12,overflowX:"auto"}}><table style={{width:"100%",borderCollapse:"collapse",fontSize:13}}><thead><tr>{["Name","Login ID","Email","Language"].map(h=><th key={h} style={{padding:8,textAlign:"left",borderBottom:"1px solid var(--border,#ddd)"}}>{h}</th>)}</tr></thead><tbody>{csvImportRows.slice(0,8).map((r,i)=><tr key={i}>{[r.full_name,r.student_id,r.email,r.preferred_language].map((v,j)=><td key={j} style={{padding:8,borderBottom:"1px solid var(--border,#eee)"}}>{v}</td>)}</tr>)}</tbody></table></div><p style={{fontSize:12,margin:"8px 0"}}>{csvImportRows.length>8?"Showing 8 of "+csvImportRows.length+" rows.":"Previewing "+csvImportRows.length+" rows."} Passwords are intentionally hidden in preview.</p><button className="primary" type="button" disabled={csvImportLoading} onClick={handleCsvImport}>{csvImportLoading?"Importing accounts…":"Confirm Import · "+csvImportRows.length+" students"}<ArrowRight size={17}/></button></>}
+            {csvImportSummary&&<p role="status" className="login-notice" style={{marginTop:10}}>{csvImportSummary}</p>}
+          </section>
+
           <h2 style={{ marginTop: 8 }}>Student Management</h2>
           <p className="login-intro">Review student accounts and their assigned Login IDs.</p>
           <form onSubmit={handleCreateStudent} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 12, margin: "20px 0", textAlign: "left" }}>
