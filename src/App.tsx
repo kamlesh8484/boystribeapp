@@ -12,7 +12,7 @@ import StayRoomModule from "./StayRoomModule";
 
 type Language = "EN" | "MR" | "HI";
 type Preferences = { appearance_preference: "light" | "dark" | "system"; profile_visibility: "public" | "students" | "private"; notification_preferences: { notices: boolean; study: boolean; stay: boolean; email: boolean }; bio: string };
-type Screen = "home" | "login" | "forgot" | "reset" | "dashboard";
+type Screen = "home" | "login" | "register" | "forgot" | "reset" | "dashboard";
 
 const copy = {
   EN: {
@@ -232,6 +232,41 @@ export default function App() {
     setAccountName(profile.full_name ?? '');
     setNotice('');
     setScreen('dashboard');
+  }
+
+  async function handleRegisterStudent(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!supabase) { setNotice("Authentication configuration is missing."); return; }
+    const fullName = newStudentName.trim();
+    const loginId = newStudentId.trim().toUpperCase();
+    const email = newStudentEmail.trim().toLowerCase();
+    if (fullName.length < 2 || loginId.length < 3 || !email || newStudentPassword.length < 8) {
+      setNotice("Please enter your full name, a unique Login ID (at least 3 characters), email and password (at least 8 characters).");
+      return;
+    }
+    if (newStudentPassword !== confirmPassword) {
+      setNotice("Passwords do not match. Please re-enter them.");
+      return;
+    }
+    setCreatingStudent(true);
+    setNotice("Creating your student account...");
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password: newStudentPassword,
+      options: { data: { registration_kind: "student", student_id: loginId, full_name: fullName, preferred_language: newStudentLanguage } },
+    });
+    setCreatingStudent(false);
+    if (error) {
+      const msg = error.message.toLowerCase().includes("database error")
+        ? "Registration could not be completed. Your Login ID may already be taken. Please try a different ID."
+        : error.message;
+      setNotice(msg);
+      return;
+    }
+    if (!data.user) { setNotice("Registration did not complete. Please try again."); return; }
+    setNewStudentName(""); setNewStudentId(""); setNewStudentEmail(""); setNewStudentPassword(""); setConfirmPassword(""); setNewStudentLanguage("en");
+    setScreen("login"); setStudentId(loginId); setPassword("");
+    setNotice("Registration successful! Please check your email and confirm your address before signing in. Your Login ID is " + loginId + ".");
   }
 
   async function handleCreateStudent(event: FormEvent<HTMLFormElement>) {
@@ -525,6 +560,34 @@ export default function App() {
           <button className="secondary" type="button" style={{ marginTop: 16 }} onClick={() => { setStudentsLoading(true); setStudentsError(""); supabase?.from("student_profiles").select("id, student_id, full_name, role, preferred_language, created_at, is_active").order("created_at", { ascending: false }).then(({ data, error }) => { if (error) setStudentsError("Could not load student profiles."); else setAdminStudents(data ?? []); setStudentsLoading(false); }); }}>Refresh student list</button>
         </div>}
         </section>
+      ) : screen === "register" ? (
+        <section className="login-section">
+          <button className="back-link" onClick={() => { setScreen("login"); setNotice(""); }}><ArrowLeft size={16} /> Back to sign in</button>
+          <div className="login-card">
+            <div className="login-mark"><GraduationCap size={34} /></div>
+            <div className="eyebrow">BOYSTRIBE STUDENT REGISTRATION</div>
+            <h1>Create your account</h1>
+            <p className="login-intro">Register free to join BOYSTRIBE. Use a unique Login ID and a valid email address.</p>
+            <form onSubmit={handleRegisterStudent}>
+              <label htmlFor="register-full-name">Full name</label>
+              <input id="register-full-name" autoComplete="name" required minLength={2} maxLength={120} value={newStudentName} onChange={(event) => setNewStudentName(event.target.value)} placeholder="Enter your full name" />
+              <label htmlFor="register-login-id">Create Login ID</label>
+              <input id="register-login-id" autoComplete="username" required minLength={3} maxLength={80} pattern="[A-Za-z0-9._-]+" value={newStudentId} onChange={(event) => setNewStudentId(event.target.value.toUpperCase())} placeholder="Example: STUDENT2026" />
+              <p style={{margin:"-5px 0 8px",fontSize:12,opacity:.75}}>Login ID must be unique. Letters, numbers, dot, underscore and hyphen allowed.</p>
+              <label htmlFor="register-email">Email address</label>
+              <input id="register-email" type="email" autoComplete="email" required maxLength={254} value={newStudentEmail} onChange={(event) => setNewStudentEmail(event.target.value)} placeholder="Your email for verification" />
+              <label htmlFor="register-language">Preferred language</label>
+              <select id="register-language" value={newStudentLanguage} onChange={(event) => setNewStudentLanguage(event.target.value)}><option value="en">English</option><option value="mr">मराठी</option><option value="hi">हिन्दी</option></select>
+              <label htmlFor="register-password">Create password</label>
+              <input id="register-password" type="password" autoComplete="new-password" required minLength={8} maxLength={128} value={newStudentPassword} onChange={(event) => setNewStudentPassword(event.target.value)} placeholder="At least 8 characters" />
+              <label htmlFor="register-confirm-password">Confirm password</label>
+              <input id="register-confirm-password" type="password" autoComplete="new-password" required minLength={8} maxLength={128} value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} placeholder="Enter the same password again" />
+              <button className="primary login-submit" type="submit" disabled={creatingStudent}>{creatingStudent ? "Creating account..." : "Register free"}<ArrowRight size={18} /></button>
+            </form>
+            {notice && <p className="login-notice" role="status">{notice}</p>}
+            <button type="button" className="back-link" onClick={() => { setScreen("login"); setNotice(""); }}>Already registered? Sign in</button>
+          </div>
+        </section>
       ) : screen === "login" ? (
         <section className="login-section">
           <button className="back-link" onClick={() => { setScreen("home"); setNotice(""); }}><ArrowLeft size={16} /> {t.back}</button>
@@ -532,7 +595,7 @@ export default function App() {
             <div className="login-mark"><GraduationCap size={34} /></div>
             <div className="eyebrow">BOYSTRIBE SECURE PORTAL</div>
             <h1>{t.loginTitle}</h1>
-            <p className="login-intro">{t.loginIntro}</p>
+            <p className="login-intro">{t.loginIntro}</p>\n            <button type="button" className="secondary" style={{width:"100%",marginBottom:14}} onClick={() => { setScreen("register"); setNotice(""); }}>New student? Register free</button>
             <form onSubmit={handleLogin}>
               <label htmlFor="login-id">{t.studentId}</label>
               <input id="login-id" autoComplete="username" value={studentId} onChange={(event) => setStudentId(event.target.value)} placeholder={t.enterId} />
