@@ -1052,3 +1052,62 @@ section.login-card:has(> .eyebrow) article::after { padding: 7px 12px !important
     background: rgba(245,247,255,.94) !important;
   }
 }
+
+
+/* MYTRIBE warm sunrise landscape + cream/navy Liquid Glass refinement */
+:root{
+  --mt-night:#102746;
+  --mt-navy:#18385f;
+  --mt-steel:#426487;
+  --mt-cream:#fff4d9;
+  --mt-sand:#e7c98c;
+  --mt-text:#f8f2e5;
+  --mt-muted:rgba(248,242,229,.78);
+  --line:rgba(255,244,217,.24);
+}
+body{
+  color:var(--mt-text)!important;
+  background:
+    radial-gradient(ellipse at 13% 12%,rgba(255,239,190,.82),transparent 34%),
+    radial-gradient(ellipse at 76% 28%,rgba(218,174,93,.28),transparent 42%),
+    radial-gradient(ellipse at 54% 78%,rgba(22,49,79,.68),transparent 52%),
+    linear-gradient(155deg,#f4e5bf 0%,#cbb98e 22%,#71849a 48%,#18385f 76%,#102746 100%)!important;
+  background-attachment:fixed!important;
+}
+body:before{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    linear-gradient(180deg,rgba(255,249,228,.18) 0%,rgba(255,239,190,.04) 35%,rgba(16,39,70,.12) 60%,rgba(9,25,46,.35) 100%),
+    radial-gradient(ellipse at 20% 40%,rgba(255,245,213,.38),transparent 38%);
+}
+.app-shell{position:relative}
+.brand,.hero h1,.hero h2,.section-heading h2,footer{color:#fff4d9}
+.brand-mark,.login-mark{background:linear-gradient(145deg,rgba(66,100,135,.82),rgba(24,56,95,.82));color:#fff4d9;border-color:rgba(255,244,217,.28)}
+.eyebrow,.section-heading>span,.hero h1 span,.float-card b,.feature-number,.sidebar-caption,.tile-link,table th{color:#f4dfb0}
+.hero p,.login-intro,.feature p,.trust-line,.footer-note,.back-link,.login-safety,.sidebar-footnote{color:rgba(255,244,217,.82)}
+.login-card,.feature,.float-card,.student-web-sidebar,.student-home-panel,.student-home-tile,.account-identity-card{
+  background:linear-gradient(145deg,rgba(255,244,217,.18),rgba(24,56,95,.38))!important;
+  border:1px solid rgba(255,244,217,.28)!important;
+  box-shadow:0 22px 60px rgba(10,28,50,.24),inset 0 1px rgba(255,255,255,.28)!important;
+  backdrop-filter:blur(24px) saturate(130%)!important;
+  -webkit-backdrop-filter:blur(24px) saturate(130%)!important;
+}
+.login-card h1,.feature h3,.student-home-heading h2,.student-home-tile strong,.account-identity-main strong{color:#fff7e6}
+.login-card label{color:rgba(255,247,230,.92)}
+.login-card input,.login-card select{
+  background:rgba(16,39,70,.34)!important;color:#fff7e6!important;
+  border:1px solid rgba(255,244,217,.28)!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.12);
+}
+.login-card input::placeholder{color:rgba(255,244,217,.62)!important}
+.login-card input:focus,.login-card select:focus{border-color:#e7c98c!important;box-shadow:0 0 0 3px rgba(231,201,140,.2)!important}
+.primary,.login-submit{background:linear-gradient(135deg,#426487,#18385f 72%)!important;color:#fff4d9!important;border:1px solid rgba(255,244,217,.3)!important;box-shadow:0 10px 28px rgba(16,39,70,.3),inset 0 1px rgba(255,255,255,.22)!important}
+.secondary,.language-picker,.action-icon,.student-bottom-nav{background:rgba(24,56,95,.4)!important;color:#fff4d9!important;border-color:rgba(255,244,217,.24)!important;backdrop-filter:blur(22px)!important;-webkit-backdrop-filter:blur(22px)!important}
+.lang{color:rgba(255,244,217,.75)!important}.lang.active,.nav-item.active,.sidebar-nav-item.active{background:rgba(66,100,135,.62)!important;color:#fff4d9!important}
+.pulse{background:#e7c98c!important;box-shadow:0 0 12px rgba(231,201,140,.42)!important}
+.core{background:linear-gradient(145deg,rgba(66,100,135,.58),rgba(16,39,70,.65))!important;color:#f4dfb0!important;border-color:rgba(255,244,217,.26)!important}
+.login-notice,.module-status{background:rgba(24,56,95,.4)!important;color:#fff4d9!important;border-color:rgba(255,244,217,.2)!important}
+.tile-icon,.student-welcome-mark,.account-avatar{background:rgba(66,100,135,.42)!important;color:#f4dfb0!important;border-color:rgba(255,244,217,.2)!important}
+.student-home-tile small,.nav-item,.sidebar-nav-item{color:rgba(255,244,217,.78)}
+footer,.features,.topbar{border-color:rgba(255,244,217,.2)!important}
+@media(prefers-reduced-motion:reduce){.primary,.secondary,.student-home-tile{transition:none!important}}
