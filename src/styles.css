@@ -767,3 +767,108 @@ section.login-card:has(> .eyebrow) article::after { padding: 7px 12px !important
  .feature { min-height: 0 !important; padding: 16px !important; }
  .student-home-tile { min-height: 0 !important; padding: 14px !important; }
 }
+
+
+/* MYTRIBE shared responsive layout pass: web and Capacitor use the same design rules */
+.web-shell,
+.native-app-shell {
+  width: 100%;
+  max-width: 1600px;
+  margin-inline: auto;
+  padding-inline: clamp(14px, 3vw, 44px);
+}
+.web-shell .topbar,
+.native-app-shell .topbar {
+  min-height: 76px;
+  height: auto;
+  gap: 12px;
+}
+.web-shell .student-workspace,
+.native-app-shell .student-workspace {
+  grid-template-columns: 252px minmax(0, 1fr);
+  gap: clamp(16px, 2.2vw, 28px);
+  align-items: start;
+}
+.web-shell .student-main-content,
+.native-app-shell .student-main-content { min-width: 0; }
+.web-shell .student-home-panel,
+.native-app-shell .student-home-panel,
+.web-shell .student-settings-page,
+.native-app-shell .student-settings-page {
+  width: 100%;
+  min-width: 0;
+  border-radius: 24px;
+}
+.web-shell .student-home-grid,
+.native-app-shell .student-home-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.web-shell .student-home-tile,
+.native-app-shell .student-home-tile {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  border-radius: 18px;
+}
+.web-shell .student-web-sidebar,
+.native-app-shell .student-web-sidebar {
+  border-radius: 22px;
+}
+.web-shell .student-bottom-nav,
+.native-app-shell .student-bottom-nav {
+  box-sizing: border-box;
+}
+@media (max-width: 1100px) {
+  .web-shell .student-workspace,
+  .native-app-shell .student-workspace { grid-template-columns: 220px minmax(0, 1fr); gap: 16px; }
+  .web-shell .student-home-grid,
+  .native-app-shell .student-home-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .web-shell,
+  .native-app-shell { padding-inline: 14px; }
+  .web-shell .topbar,
+  .native-app-shell .topbar { min-height: 64px; height: auto; }
+  .web-shell .student-workspace,
+  .native-app-shell .student-workspace { display: block; margin-top: 16px; }
+  .web-shell .student-web-sidebar,
+  .native-app-shell .student-web-sidebar { display: none; }
+  .web-shell .student-home-grid,
+  .native-app-shell .student-home-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .web-shell .student-home-panel,
+  .native-app-shell .student-home-panel,
+  .web-shell .student-settings-page,
+  .native-app-shell .student-settings-page { padding: 18px 15px; border-radius: 20px; min-height: auto; }
+  .web-shell .student-home-tile,
+  .native-app-shell .student-home-tile { min-height: 0; padding: 15px; }
+  .web-shell .student-bottom-nav,
+  .native-app-shell .student-bottom-nav {
+    display: flex;
+    position: fixed;
+    left: 10px;
+    right: 10px;
+    bottom: calc(8px + env(safe-area-inset-bottom));
+    width: auto;
+    max-width: none;
+    margin: 0;
+    padding: 6px 5px;
+    gap: 3px;
+    z-index: 100;
+  }
+  .web-shell .student-main-content,
+  .native-app-shell .student-main-content { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 440px) {
+  .web-shell .brand,
+  .native-app-shell .brand { gap: 7px; font-size: 13px; letter-spacing: .08em; }
+  .web-shell .topbar-tools,
+  .native-app-shell .topbar-tools { gap: 4px; }
+  .web-shell .student-actionbar,
+  .native-app-shell .student-actionbar { gap: 4px; }
+  .web-shell .action-icon,
+  .native-app-shell .action-icon { width: 30px; height: 30px; }
+  .web-shell .lang,
+  .native-app-shell .lang { padding: 5px 6px; font-size: 10px; }
+  .web-shell .language-picker,
+  .native-app-shell .language-picker { padding: 3px 4px; gap: 2px; }
+}
