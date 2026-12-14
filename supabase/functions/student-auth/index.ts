@@ -145,6 +145,35 @@ Deno.serve(async (req: Request) => {
     return jsonResponse({ ok: true, message: "Student account created successfully." });
   }
 
+
+  if (action === "bulk_create_students") {
+    const students = body.students;
+    if (!Array.isArray(students) || students.length < 1 || students.length > 50) return jsonResponse({ ok:false, message:"Provide 1 to 50 student rows per batch." },400);
+    const seenIds = new Set<string>(); const seenEmails = new Set<string>();
+    const results: Array<{row:number;student_id:string;ok:boolean;message:string}> = [];
+    for (let i=0;i<students.length;i++) {
+      const item = students[i] as Record<string,unknown>;
+      const fullName = typeof item.full_name === "string" ? item.full_name.trim() : "";
+      const newStudentId = typeof item.student_id === "string" ? item.student_id.trim().toUpperCase() : "";
+      const email = typeof item.email === "string" ? item.email.trim().toLowerCase() : "";
+      const newPassword = typeof item.password === "string" ? item.password : "";
+      const language = item.preferred_language; const row = i+2;
+      const invalid = !fullName || fullName.length>120 || newStudentId.length<3 || newStudentId.length>80 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || email.length>254 || newPassword.length<8 || newPassword.length>128 || !validLanguage(language);
+      if (invalid) { results.push({row,student_id:newStudentId,ok:false,message:"Invalid name, Login ID, email, password, or language."}); continue; }
+      if (seenIds.has(newStudentId) || seenEmails.has(email)) { results.push({row,student_id:newStudentId,ok:false,message:"Duplicate Login ID or email within this batch."}); continue; }
+      seenIds.add(newStudentId); seenEmails.add(email);
+      const {data:existing,error:lookupError}=await adminClient.from("student_profiles").select("id").eq("student_id",newStudentId).maybeSingle();
+      if (lookupError) { results.push({row,student_id:newStudentId,ok:false,message:"Could not verify Login ID uniqueness."}); continue; }
+      if (existing) { results.push({row,student_id:newStudentId,ok:false,message:"Login ID already exists."}); continue; }
+      const {data:created,error:createError}=await adminClient.auth.admin.createUser({email,password:newPassword,email_confirm:true,user_metadata:{full_name:fullName}});
+      if (createError || !created.user) { results.push({row,student_id:newStudentId,ok:false,message:"Could not create Auth user; email may already be registered."}); continue; }
+      const {error:profileInsertError}=await adminClient.from("student_profiles").insert({id:created.user.id,student_id:newStudentId,full_name:fullName,email,role:"student",preferred_language:language,is_active:true});
+      if (profileInsertError) { await adminClient.auth.admin.deleteUser(created.user.id); results.push({row,student_id:newStudentId,ok:false,message:"Profile insert failed; created Auth user was rolled back."}); continue; }
+      results.push({row,student_id:newStudentId,ok:true,message:"Created"});
+    }
+    return jsonResponse({ok:true,message:"Bulk import processed.",results});
+  }
+
   if (action === "approve_account_deletion" || action === "reject_account_deletion") {
     const requestId = body.request_id;
     if (!validUuid(requestId)) return jsonResponse({ ok: false, message: "Invalid deletion request." }, 400);
