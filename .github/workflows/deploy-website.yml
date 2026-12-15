@@ -70,6 +70,7 @@ jobs:
         with:
           path: dist
 
+      # Re-publish the verified dist artifact to refresh the Pages deployment.
       - name: Deploy website
         id: deployment
         uses: actions/deploy-pages@v4
