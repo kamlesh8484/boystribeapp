@@ -1111,3 +1111,43 @@ body:before{
 .student-home-tile small,.nav-item,.sidebar-nav-item{color:rgba(255,244,217,.78)}
 footer,.features,.topbar{border-color:rgba(255,244,217,.2)!important}
 @media(prefers-reduced-motion:reduce){.primary,.secondary,.student-home-tile{transition:none!important}}
+
+/* Compact hostel/mess detail dialog: keep information readable without a tall oversized sheet */
+.stay-detail-modal{
+  width:min(100%,560px);
+  max-height:min(82vh,760px);
+  padding:18px;
+  border-radius:22px;
+}
+.stay-detail-modal h2{font-size:clamp(20px,4vw,26px);line-height:1.18;margin:5px 0 9px}
+.stay-detail-kicker{font-size:9px;margin:2px 0 6px}
+.stay-detail-rating{margin:0 0 8px;padding:6px 10px;font-size:12px}
+.stay-detail-price{font-size:23px;margin:8px 0}
+.stay-detail-meta{margin:4px 0 8px!important;font-size:12px}
+.stay-detail-block{margin-top:10px;padding:11px;border-radius:13px}
+.stay-detail-block h3{font-size:13px;margin:0 0 6px}
+.stay-detail-block p{font-size:12px;line-height:1.45;margin:4px 0}
+.stay-detail-facts{gap:7px;margin:10px 0}
+.stay-detail-facts>div{padding:8px 10px;border-radius:11px;gap:4px}
+.stay-detail-facts span{font-size:10px}
+.stay-detail-facts strong{font-size:12px}
+.stay-detail-chips{gap:5px}
+.stay-detail-chips span{padding:5px 8px;font-size:11px}
+.stay-detail-contact{margin-top:10px;padding:10px 12px;border-radius:13px;gap:9px}
+.stay-detail-contact>div{gap:3px}
+.stay-detail-contact>div>span{font-size:11px}
+.stay-detail-contact strong{font-size:14px}
+.stay-detail-contact a{min-height:36px;padding:0 13px;font-size:12px}
+.stay-detail-review{margin-top:6px;padding:8px}
+.stay-detail-done{min-height:38px;margin-top:10px;border-radius:11px!important;font-size:12px!important}
+@media(max-width:560px){
+ .stay-detail-backdrop{align-items:center;padding:8px}
+ .stay-detail-modal{width:100%;max-height:78dvh;padding:13px;border-radius:17px}
+ .stay-detail-contact{align-items:center;flex-direction:row}
+ .stay-detail-contact a{width:auto;flex:0 0 auto}
+ .stay-detail-facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .stay-detail-modal h2{font-size:20px}
+ .stay-detail-price{font-size:21px}
+ .stay-detail-block{margin-top:8px;padding:9px}
+ .stay-detail-done{margin-top:8px}
+}
